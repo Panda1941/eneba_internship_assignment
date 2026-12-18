@@ -24,7 +24,7 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 
 - [x] Repo skeleton: Go API with health check, React app, Postgres in Docker, migrations on startup
 - [x] AI log export (`docs/ai-logs/`)
-- [ ] Data model
+- [ ] Data model (designed, see below; not yet migrated)
 - [ ] Store
 - [ ] Homepage
 - [ ] Search
@@ -34,10 +34,30 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [ ] Eneba styling
 - [ ] Deployment on Railway
 
+## Data model
+
+Normalized: a product has many offers (one per seller), and an offer has many keys.
+
+```
+sellers      id, name, rating
+products     id, slug, name, description, image_url, platform, region, type, release_date
+offers       id, product_id, seller_id, price_cents, currency          (unique product + seller)
+keys         id, offer_id, code, status (available/reserved/sold), order_item_id
+users        id, email, password_hash
+orders       id, user_id, status, total_cents, stripe_session_id
+order_items  id, order_id, offer_id, price_cents (price at purchase), key_id
+```
+
+- **Platform and region live on the product**, as on Eneba, where "Steam Key EUROPE" and "Steam Key GLOBAL" are separate pages. The filters become plain `WHERE` clauses.
+- **The catalog price is the product's lowest offer price**, computed with a join and `MIN()`. Filtering and sorting by price use it.
+- **Prices are integer cents.**
+- **Stock is the count of a seller's `available` keys.** Keys are seeded rows, not generated at purchase.
+- **Checkout reserves keys with `SELECT … FOR UPDATE SKIP LOCKED`**, so two buyers never get the same key.
+- **Order items copy the price** at purchase, so old orders stay correct when a seller changes a price.
+
 ## Open questions
 
-- Data model: products vs. offers (one product, many seller offers, each with price, region and platform). Where do digital keys live?
-- Auth: JWT is the lean (see the decision on two services, which rules out cookies). Where does the frontend keep the token?
+- Auth: JWT is the lean (see the decision on two services, which rules out cookies). The likely token store is `localStorage` with an expiry of about a day. Malicious script on the page could read it; we accept that as a known limitation.
 - Cart: kept in the browser or in a server table?
 
 ## Decisions
@@ -53,3 +73,4 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 | 2026-12-18 | Seed products, sellers, offers and keys with a seed script. Images are stored as URLs. | Lots of realistic data without building seller tooling. |
 | 2026-12-18 | Payment through Stripe in test mode. | Real payment-provider flow with no real money. |
 | 2026-12-18 | Two Railway services: the Go API and the static frontend. | Matches the two apps in the repo. Consequence: `*.up.railway.app` is on the Public Suffix List, so the two services are cross-site and cookies between them count as third-party. |
+| 2026-12-18 | Normalized data model: `products` → `offers` → `keys` (see Data model). | Matches Eneba's product and seller split, and every key can be traced to the seller who sold it. Rejected: offers as JSONB on the product (no foreign keys, awkward price sorting, stock races) and cached `min_price` columns (stale-data risk we don't need at seed-data scale). |
