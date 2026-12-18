@@ -1,2 +1,25 @@
-# eneba_internship_assignment
+# Eneba marketplace (internship assignment)
 
+An Eneba-style marketplace for digital game keys: a React + TypeScript frontend, a Go REST API and PostgreSQL.
+
+- `backend/`: Go API
+- `frontend/`: React app (Vite)
+- `docs/PLAN.md`: scope, status and decisions
+- `docs/ai-logs/`: full AI conversation history
+
+## Run locally
+
+You need Docker, Go 1.27+ and Node 24+.
+
+```powershell
+docker compose up -d --wait          # Postgres on localhost:5433
+
+cd backend
+go run ./cmd/api                     # API on http://localhost:8080
+
+cd ../frontend
+npm install
+npm run dev                          # app on http://localhost:5173
+```
+
+Open http://localhost:5173. The page shows whether the API and the database are reachable.
