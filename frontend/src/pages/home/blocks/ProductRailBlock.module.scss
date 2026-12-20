@@ -1,5 +1,12 @@
 @use 'tokens' as *;
 
+// Cards keep a fixed width, so the row cuts the last one off at the edge and
+// hints that it scrolls, as on eneba.com.
+$card-width: 200px;
+$card-width-sm: 150px;
+$arrow-size: 40px;
+$show-all-width: 194px;
+
 .rail {
   @include container;
 }
@@ -8,18 +15,95 @@
   margin-bottom: $space-md;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: $space-md;
+.viewport {
+  position: relative;
+}
 
-  @include below($breakpoint-md) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: $space-sm;
-  }
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: $card-width;
+  gap: $space-md;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  // Room for the card hover lift and for the scrollbar under the cards.
+  padding-block: $space-2xs $space-sm;
+  scrollbar-width: thin;
+  scrollbar-color: $color-text-muted transparent;
 
   @include below($breakpoint-sm) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-auto-columns: $card-width-sm;
     gap: $space-xs;
+  }
+}
+
+.item {
+  scroll-snap-align: start;
+}
+
+// Square dark buttons over the cards' covers, shown while the pointer is on
+// the row or a button has keyboard focus. Touch screens swipe instead.
+.arrow {
+  position: absolute;
+  top: 40%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: $arrow-size;
+  height: $arrow-size;
+  padding: 0;
+  border: none;
+  border-radius: $radius-xs;
+  background: $color-bg-overlay;
+  color: $color-text;
+  opacity: 0;
+  transform: translateY(-50%);
+  @include transition(opacity, background-color);
+
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-deep;
+    }
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+@include can-hover {
+  .viewport:hover .arrow {
+    opacity: 1;
+  }
+}
+
+.prev {
+  left: 0;
+}
+
+.next {
+  right: 0;
+}
+
+.showAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $show-all-width;
+  height: $control-height;
+  margin: $space-md auto 0;
+  border: 1px solid $color-text;
+  @include text-label;
+  @include transition(background-color);
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-raised;
+    }
   }
 }

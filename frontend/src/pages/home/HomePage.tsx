@@ -15,7 +15,7 @@ function renderBlock(block: HomeBlock) {
     case 'categories':
       return <CategoriesBlock key={block.id} source={block.source} />
     case 'product-rail':
-      return <ProductRailBlock key={block.id} title={block.title} source={block.source} />
+      return <ProductRailBlock key={block.id} title={block.title} source={block.source} linkUrl={block.linkUrl} />
     default:
       // A block kind this build doesn't know yet is skipped, not a crash.
       return null

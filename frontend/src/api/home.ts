@@ -5,7 +5,7 @@ import { getJson } from './client'
 export type HomeBlock =
   | { id: string; kind: 'banner'; source: string }
   | { id: string; kind: 'categories'; source: string }
-  | { id: string; kind: 'product-rail'; title: string; source: string }
+  | { id: string; kind: 'product-rail'; title: string; source: string; linkUrl?: string }
 
 export type Banner = {
   id: number

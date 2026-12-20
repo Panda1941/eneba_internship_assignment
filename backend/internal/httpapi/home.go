@@ -13,20 +13,22 @@ import (
 const railSize = 10
 
 // homeBlock is one block of the homepage. The frontend renders blocks in this
-// order and fetches each block's content from its Source.
+// order and fetches each block's content from its Source. LinkURL, if set, is
+// the store page the block's "Show all" button opens.
 type homeBlock struct {
-	ID     string `json:"id"`
-	Kind   string `json:"kind"`
-	Title  string `json:"title,omitempty"`
-	Source string `json:"source"`
+	ID      string `json:"id"`
+	Kind    string `json:"kind"`
+	Title   string `json:"title,omitempty"`
+	Source  string `json:"source"`
+	LinkURL string `json:"linkUrl,omitempty"`
 }
 
 var homeLayout = []homeBlock{
 	{ID: "banner", Kind: "banner", Source: "/api/home/banners"},
 	{ID: "categories", Kind: "categories", Source: "/api/home/categories"},
-	{ID: "best-sellers", Kind: "product-rail", Title: "Best sellers", Source: "/api/home/best-sellers"},
-	{ID: "deals", Kind: "product-rail", Title: "Deals", Source: "/api/home/deals"},
-	{ID: "new-releases", Kind: "product-rail", Title: "New releases", Source: "/api/home/new-releases"},
+	{ID: "best-sellers", Kind: "product-rail", Title: "Best sellers", Source: "/api/home/best-sellers", LinkURL: "/store?sort=best-selling"},
+	{ID: "deals", Kind: "product-rail", Title: "Deals", Source: "/api/home/deals", LinkURL: "/store?sort=discount"},
+	{ID: "new-releases", Kind: "product-rail", Title: "New releases", Source: "/api/home/new-releases", LinkURL: "/store?sort=newest"},
 }
 
 func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {

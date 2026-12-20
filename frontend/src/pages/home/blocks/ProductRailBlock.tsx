@@ -1,21 +1,24 @@
-import { useId } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { getProducts } from '../../../api/home'
 import ProductCard from '../../../components/product/ProductCard'
 import ProductCardPlaceholder from '../../../components/product/ProductCardPlaceholder'
 import BlockError from '../../../components/ui/BlockError'
+import Icon from '../../../components/ui/Icon'
 import Skeleton from '../../../components/ui/Skeleton'
 import { useRequest } from '../../../hooks/useRequest'
 import styles from './ProductRailBlock.module.scss'
 
-const PLACEHOLDER_COUNT = 5
+const PLACEHOLDER_COUNT = 6
 
 type ProductRailBlockProps = {
   title: string
   source: string
+  linkUrl?: string
 }
 
-// A titled grid of product cards: best sellers, deals and the like.
-function ProductRailBlock({ title, source }: ProductRailBlockProps) {
+// A titled row of product cards (best sellers, deals and the like) that
+// scrolls sideways, as on eneba.com.
+function ProductRailBlock({ title, source, linkUrl }: ProductRailBlockProps) {
   const { state, retry } = useRequest((signal) => getProducts(source, signal), source)
   const titleId = useId()
 
@@ -31,14 +34,83 @@ function ProductRailBlock({ title, source }: ProductRailBlockProps) {
       <h2 className={styles.title} id={titleId}>
         {title}
       </h2>
-      <ul className={styles.grid}>
+      <RailTrack label={title}>
         {state.data.map((product) => (
-          <li key={product.id}>
+          <li key={product.id} className={styles.item}>
             <ProductCard product={product} />
           </li>
         ))}
-      </ul>
+      </RailTrack>
+      {linkUrl && (
+        <a className={styles.showAll} href={linkUrl}>
+          Show all
+        </a>
+      )}
     </section>
+  )
+}
+
+// The horizontal scroller with prev and next arrows. An arrow shows only when
+// there is more to scroll that way, and one click moves by the cards fully in view.
+function RailTrack({ label, children }: { label: string; children: ReactNode }) {
+  const listRef = useRef<HTMLUListElement>(null)
+  const [canScroll, setCanScroll] = useState({ prev: false, next: false })
+
+  const update = useCallback(() => {
+    const list = listRef.current
+    if (!list) return
+    // A pixel of slack absorbs subpixel rounding at either end.
+    setCanScroll({
+      prev: list.scrollLeft > 1,
+      next: list.scrollLeft + list.clientWidth < list.scrollWidth - 1,
+    })
+  }, [])
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [update])
+
+  function scroll(direction: 1 | -1) {
+    const list = listRef.current
+    const item = list?.firstElementChild
+    if (!list || !(item instanceof HTMLElement)) return
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0
+    const step = item.offsetWidth + gap
+    const fullyVisible = Math.max(1, Math.floor((list.clientWidth + gap) / step))
+    list.scrollBy({ left: direction * fullyVisible * step, behavior: 'smooth' })
+  }
+
+  return (
+    <div className={styles.viewport}>
+      <ul ref={listRef} className={styles.track} onScroll={update} aria-label={label}>
+        {children}
+      </ul>
+      {canScroll.prev && (
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.prev}`}
+          aria-label={`Previous ${label.toLowerCase()}`}
+          onClick={() => scroll(-1)}
+        >
+          <Icon name="chevron-left" />
+        </button>
+      )}
+      {canScroll.next && (
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.next}`}
+          aria-label={`More ${label.toLowerCase()}`}
+          onClick={() => scroll(1)}
+        >
+          <Icon name="chevron-right" />
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -53,13 +125,15 @@ export function ProductRailSkeleton({ title }: { title?: string }) {
         <Skeleton shape="text" width={200} height={28} className={styles.title} />
       )}
       <p className="visually-hidden">Loading</p>
-      <ul className={styles.grid}>
-        {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
-          <li key={index}>
-            <ProductCardPlaceholder />
-          </li>
-        ))}
-      </ul>
+      <div className={styles.viewport}>
+        <ul className={styles.track}>
+          {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
+            <li key={index} className={styles.item}>
+              <ProductCardPlaceholder />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
