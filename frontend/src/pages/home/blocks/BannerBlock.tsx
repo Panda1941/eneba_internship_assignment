@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getBanners, type Banner } from '../../../api/home'
 import BlockError from '../../../components/ui/BlockError'
 import Skeleton from '../../../components/ui/Skeleton'
@@ -28,6 +28,14 @@ function BannerBlock({ source }: BannerBlockProps) {
 function BannerCarousel({ banners }: { banners: Banner[] }) {
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
+  // Set when a tile is picked, so focus follows it to the slide's link
+  // instead of dropping to the page when the tile's button unmounts.
+  const focusActiveLink = useRef(false)
+
+  function pick(index: number) {
+    focusActiveLink.current = true
+    setActive(index)
+  }
 
   useEffect(() => {
     if (paused || banners.length < 2) return
@@ -60,7 +68,16 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
             aria-label={`${index + 1} of ${banners.length}`}
           >
             {isActive ? (
-              <a className={styles.link} href={banner.linkUrl}>
+              <a
+                className={styles.link}
+                href={banner.linkUrl}
+                ref={(link) => {
+                  if (link && focusActiveLink.current) {
+                    focusActiveLink.current = false
+                    link.focus()
+                  }
+                }}
+              >
                 <img className={styles.image} src={banner.imageUrl} alt="" />
                 <span className={styles.content}>
                   <span className={styles.title}>{banner.title}</span>
@@ -68,7 +85,7 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
                 </span>
               </a>
             ) : (
-              <button type="button" className={styles.link} onClick={() => setActive(index)}>
+              <button type="button" className={styles.link} onClick={() => pick(index)}>
                 <img className={styles.image} src={banner.imageNarrowUrl} alt="" />
                 <span className="visually-hidden">Show {banner.title}</span>
               </button>
@@ -76,6 +93,19 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
           </div>
         )
       })}
+      {/* Narrow screens hide the tiles, so dots pick a slide there. */}
+      <div className={styles.dots}>
+        {banners.map((banner, index) => (
+          <button
+            key={banner.id}
+            type="button"
+            className={styles.dot}
+            aria-label={`Show ${banner.title}`}
+            aria-current={index === active}
+            onClick={() => setActive(index)}
+          />
+        ))}
+      </div>
     </section>
   )
 }

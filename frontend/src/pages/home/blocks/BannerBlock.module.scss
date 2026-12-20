@@ -4,11 +4,12 @@ $banner-height: clamp(220px, 20vw, 400px);
 $cta-width: 270px;
 // The active slide takes this many times the width of a collapsed tile.
 $active-grow: 7;
-$slide-duration: 400ms;
 $title-max-width: 60%;
 $content-min-width: min(100vw, 700px);
+$dot-size: 10px;
 
 .banner {
+  position: relative;
   display: flex;
   height: $banner-height;
   background: $color-bg-surface;
@@ -20,7 +21,7 @@ $content-min-width: min(100vw, 700px);
   min-width: 0;
   overflow: hidden;
   background: $color-bg-surface;
-  transition: flex-grow $slide-duration $easing-base;
+  transition: flex-grow $duration-slow $easing-base;
 
   & + & {
     border-left: 1px solid $color-bg-page;
@@ -139,4 +140,30 @@ button.link .image {
   width: $cta-width;
   height: $control-height;
   margin-top: $space-md;
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: $space-sm;
+  display: none;
+  gap: $space-xs;
+  transform: translateX(-50%);
+
+  @include below($breakpoint-md) {
+    display: flex;
+  }
+}
+
+.dot {
+  width: $dot-size;
+  height: $dot-size;
+  padding: 0;
+  border: none;
+  border-radius: $radius-round;
+  background: $color-text-soft;
+
+  &[aria-current='true'] {
+    background: $color-primary;
+  }
 }

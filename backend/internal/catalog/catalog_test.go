@@ -3,6 +3,7 @@ package catalog
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"reflect"
 	"sync/atomic"
 	"testing"
@@ -27,7 +28,13 @@ func beginTx(t *testing.T) pgx.Tx {
 	t.Helper()
 	ctx := t.Context()
 
-	pool, err := pgxpool.New(ctx, config.Load().DatabaseURL)
+	databaseURL := config.Load().DatabaseURL
+	// TRUNCATE locks every table until rollback, so never run against a shared database.
+	if u, err := url.Parse(databaseURL); err != nil || !isLocalHost(u.Hostname()) {
+		t.Skip("skipping: DATABASE_URL is not a local database")
+	}
+
+	pool, err := pgxpool.New(ctx, databaseURL)
 	if err != nil {
 		t.Skipf("skipping: cannot create database pool: %v", err)
 	}
@@ -48,6 +55,10 @@ func beginTx(t *testing.T) pgx.Tx {
 		t.Fatalf("truncate tables: %v", err)
 	}
 	return tx
+}
+
+func isLocalHost(host string) bool {
+	return host == "localhost" || host == "127.0.0.1" || host == "::1"
 }
 
 func date(year int, month time.Month, day int) *time.Time {

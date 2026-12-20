@@ -32,6 +32,8 @@ function HomePage() {
           <BannerSkeleton />
           <CategoriesSkeleton />
           <ProductRailSkeleton />
+          <ProductRailSkeleton />
+          <ProductRailSkeleton />
         </>
       )}
       {state.status === 'error' && <BlockError message="Couldn't load the homepage." onRetry={retry} />}
