@@ -73,12 +73,12 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 | Block | Endpoint | Source |
 |---|---|---|
 | Banner carousel | `GET /api/home/banners` | Active rows of `banners`, by `position`. |
-| Category row | `GET /api/home/categories` | Product types, then platforms, that have in-stock products. Links to `/store?type=…` or `/store?platform=…`. |
+| Category row | `GET /api/home/categories` | Product types, then platforms, that have in-stock products. Links to `/store?type=â€¦` or `/store?platform=â€¦`. |
 | Best sellers | `GET /api/home/best-sellers` | Keys sold in `paid` orders, counted per product. |
 | Deals | `GET /api/home/deals` | Lowest in-stock offer below `msrp_cents`, biggest discount percentage first. |
 | New releases | `GET /api/home/new-releases` | Released products (`release_date <= today`), newest first. |
 
-Product rails return 10 products, each with the catalog price (cheapest in-stock offer) and `msrpCents`. Queries live in `backend/internal/catalog`.
+Product rails return 10 products, each with the catalog price (cheapest in-stock offer) and `msrpCents`. Queries live in `backend/internal/catalog`. Each rail block in the layout also carries a `linkUrl` for its "Show all" button: `/store?sort=best-selling`, `/store?sort=discount` and `/store?sort=newest`. The store page has to support those three sort values.
 
 ## Open questions
 
@@ -117,3 +117,5 @@ Product rails return 10 products, each with the catalog price (cheapest in-stock
 | 2026-12-20 | Banners use Steam hero art (wide) and the portrait cover (narrow), with the title and a "Shop now" button drawn by the frontend. Replaces the "text baked into images" decision for now. | No baked-text banner images exist yet, and Eneba's own slider images advertise their promos, not our catalog. Swap in baked-text images later by changing the seed URLs and dropping the overlay. |
 | 2026-12-20 | Display labels for platforms, regions and types (`Steam`, `GLOBAL`, `PlayStation`) come from the API (`backend/internal/catalog/labels.go`). | One list next to the schema's `CHECK` values; the frontend only maps categories to icons. |
 | 2026-12-20 | Rails list editions as separate cards, so one game can appear twice (Elden Ring Steam GLOBAL and EUROPE). | Matches the data model, where each platform and region is its own product, as on Eneba. Grouping by game needs a game id we don't have. |
+| 2026-12-21 | Product rails are one horizontal row of fixed-width cards (200px, 150px on phones) with hover arrows and a "Show all" button, not a wrapping grid. | Matches eneba.com, where the cut-off last card shows the row scrolls. |
+| 2026-12-21 | The footer follows Eneba's layout but links only to this app's pages and the repo. It has no newsletter form, social icons or review badges, and its legal line says the site is a demo not affiliated with Eneba. | Those parts would be fake: there is no newsletter backend or social account, and copying Eneba's Trustpilot score or company address would misrepresent the project. |
