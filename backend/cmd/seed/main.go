@@ -218,14 +218,14 @@ func (s *seeder) insertOrders(ctx context.Context, products []product) (int, err
 	}
 
 	sold := 0
-	for range orderCount {
+	for n := range orderCount {
 		paidAt := time.Now().Add(-time.Duration(s.rng.IntN(30*24*60)) * time.Minute)
 		var orderID int64
 		err := s.tx.QueryRow(ctx, `
 			INSERT INTO orders (user_id, status, total_cents, stripe_session_id, expires_at, paid_at, created_at)
 			VALUES ($1, 'paid', 0, $2, $3, $3, $3)
 			RETURNING id`,
-			userIDs[s.rng.IntN(len(userIDs))], fmt.Sprintf("seed_%d", sold+1), paidAt,
+			userIDs[s.rng.IntN(len(userIDs))], fmt.Sprintf("seed_%d", n+1), paidAt,
 		).Scan(&orderID)
 		if err != nil {
 			return 0, fmt.Errorf("insert order: %w", err)
