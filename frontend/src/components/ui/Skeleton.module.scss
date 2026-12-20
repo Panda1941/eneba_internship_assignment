@@ -1,0 +1,40 @@
+@use 'tokens' as *;
+
+.skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    $color-skeleton 25%,
+    $color-skeleton-shine 50%,
+    $color-skeleton 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.rect {
+  border-radius: $radius-sm;
+}
+
+.text {
+  height: 1em;
+  border-radius: $radius-xs;
+}
+
+.circle {
+  border-radius: $radius-round;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

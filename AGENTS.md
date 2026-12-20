@@ -2,7 +2,7 @@
 
 Guidance for AI coding agents (Claude Code, Codex, Gemini and others) working in this repository.
 
-This is an Eneba-style digital game key marketplace, built as an internship assignment. The brief and the scope decisions live in `docs/PLAN.md`. Read it before starting a feature.
+This is an Eneba-style digital game key marketplace, built as an internship assignment. The full assignment text is in `docs/REQUIREMENTS.md`; the scope decisions live in `docs/PLAN.md`. Read both before starting a feature.
 
 It is one git repo with two apps:
 
@@ -59,6 +59,7 @@ The frontend reads `VITE_API_URL` at build time. Leave it empty locally, where t
 - **All API routes** live under `/api`.
 - **The frontend displays what the API returns.** The brief requires that homepage blocks get their content from the backend, so don't hardcode product data, banners or lists in the frontend.
 - **Frontend API calls** go through `src/api/`, one file per resource, built on `src/api/client.ts`.
+- **Styles** are SCSS. Design tokens (colors, typography, spacing, radii, layout, effects) live in `frontend/src/styles/`, one partial each, forwarded by `_tokens.scss`. Component styles are CSS Modules (`Name.module.scss`) that start with `@use 'tokens' as *;`. Use a token instead of a raw value; add a token when one is missing. The root font size is 62.5%, so `1.6rem` is 16px.
 
 ## Conventions
 

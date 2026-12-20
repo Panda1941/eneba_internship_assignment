@@ -1,0 +1,53 @@
+@use 'tokens' as *;
+
+// Shared by the real product card later, so both keep the same box.
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: $radius-xs;
+  background: $color-bg-surface;
+  @include transition(transform, box-shadow);
+
+  @include can-hover {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $shadow-card;
+    }
+  }
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+
+.coverImage {
+  position: absolute;
+  inset: 0;
+  border-radius: $radius-none;
+}
+
+.badge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border-radius: 0 $radius-xs 0 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  padding: $space-sm;
+  font-size: $font-size-sm;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2xs;
+  margin-top: $space-2xs;
+}

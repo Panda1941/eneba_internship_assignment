@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+
+$banner-height: clamp(220px, 20vw, 400px);
+
+.banner {
+  display: grid;
+  grid-template-columns: 7fr repeat(3, 1fr);
+  height: $banner-height;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.main,
+.promo {
+  position: relative;
+  overflow: hidden;
+  background: $color-bg-surface;
+}
+
+.promo {
+  border-left: 1px solid $color-bg-page;
+
+  @include below($breakpoint-md) {
+    display: none;
+  }
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: $radius-none;
+}
+
+.mainContent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+}
+
+.cta {
+  width: 270px;
+  height: $control-height;
+  margin-top: $space-md;
+}

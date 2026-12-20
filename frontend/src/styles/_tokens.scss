@@ -1,0 +1,9 @@
+// Single entry point for every design token and mixin.
+// In a component stylesheet: @use 'tokens' as *;
+
+@forward 'colors';
+@forward 'typography';
+@forward 'spacing';
+@forward 'radius';
+@forward 'layout';
+@forward 'effects';
