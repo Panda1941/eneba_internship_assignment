@@ -1,14 +1,17 @@
 @use 'tokens' as *;
 
-// Shared by the real product card later, so both keep the same box.
+// Shared by ProductCard and ProductCardPlaceholder, so both keep the same box.
+// A parent can set --card-bg and --card-border, so cards stay distinct on a
+// darker section (see ProductRailBlock's shaded band).
 
 .card {
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  border: 1px solid var(--card-border, transparent);
   border-radius: $radius-xs;
-  background: $color-bg-surface;
+  background: var(--card-bg, #{$color-bg-surface});
   @include transition(transform, box-shadow);
 
   @include can-hover {
@@ -19,14 +22,24 @@
   }
 }
 
+.link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .cover {
   position: relative;
   aspect-ratio: 3 / 4;
+  background: $color-bg-deep;
 }
 
 .coverImage {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cover .badge {
@@ -36,17 +49,53 @@
   border-radius: 0 $radius-xs 0 0;
 }
 
+// The real card's platform badge; the placeholder sizes its Skeleton itself.
+.platform {
+  padding: $space-3xs $space-xs;
+  background: $color-bg-overlay;
+  @include text-caption;
+}
+
 .body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: $space-xs;
   padding: $space-sm;
   font-size: $font-size-sm;
 }
 
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  @include text-label;
+}
+
+.region {
+  color: $color-success;
+  @include text-caption;
+}
+
 .price {
   display: flex;
   flex-direction: column;
   gap: $space-2xs;
-  margin-top: $space-2xs;
+  margin-top: auto;
+}
+
+.from {
+  color: $color-text-muted;
+  @include text-caption;
+}
+
+.discount {
+  color: $color-success;
+}
+
+.amount {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-none;
 }

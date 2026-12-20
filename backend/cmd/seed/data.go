@@ -326,17 +326,18 @@ var games = []game{
 	},
 }
 
-// Banner slides. The images, with their text baked in, are served by the
-// frontend from /banners/. Each slide opens the product it advertises.
+// Banner slides. Images are Steam's hero art (wide) and portrait cover
+// (narrow tile); the frontend draws the title over them. Each slide opens the
+// product it advertises.
 type banner struct {
 	title       string
-	imageName   string
+	steamAppID  int
 	productSlug string
 }
 
 var banners = []banner{
-	{"Elden Ring deal", "elden-ring", "elden-ring-steam-global"},
-	{"Cyberpunk 2077 winter deal", "cyberpunk-2077", "cyberpunk-2077-gog-global"},
-	{"Baldur's Gate 3: game of the year", "baldurs-gate-3", "baldurs-gate-3-steam-global"},
-	{"Helldivers 2: dive together", "helldivers-2", "helldivers-2-steam-global"},
+	{"Elden Ring deal", 1245620, "elden-ring-steam-global"},
+	{"Cyberpunk 2077 winter deal", 1091500, "cyberpunk-2077-gog-global"},
+	{"Baldur's Gate 3: game of the year", 1086940, "baldurs-gate-3-steam-global"},
+	{"Helldivers 2: dive together", 553850, "helldivers-2-steam-global"},
 }

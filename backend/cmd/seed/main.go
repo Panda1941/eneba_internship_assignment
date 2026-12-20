@@ -317,8 +317,8 @@ func (s *seeder) insertBanners(ctx context.Context) error {
 			INSERT INTO banners (title, image_url, image_narrow_url, link_url, position)
 			VALUES ($1, $2, $3, $4, $5)`,
 			b.title,
-			"/banners/"+b.imageName+"-wide.jpg",
-			"/banners/"+b.imageName+"-narrow.jpg",
+			fmt.Sprintf("https://cdn.cloudflare.steamstatic.com/steam/apps/%d/library_hero.jpg", b.steamAppID),
+			fmt.Sprintf("https://cdn.cloudflare.steamstatic.com/steam/apps/%d/library_600x900.jpg", b.steamAppID),
 			"/products/"+b.productSlug,
 			i+1)
 		if err != nil {

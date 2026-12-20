@@ -7,6 +7,7 @@ $shadow-inset: inset 0 1px 3px colors.$color-bg-deep;
 
 $duration-fast: 100ms;
 $duration-base: 150ms;
+$duration-slow: 400ms; // larger layout changes, such as the banner carousel
 $easing-base: ease-in-out;
 
 @mixin transition($properties...) {

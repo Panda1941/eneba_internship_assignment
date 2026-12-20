@@ -1,0 +1,42 @@
+import type { ProductSummary } from '../../api/home'
+import { discountPercent, formatPrice } from '../../utils/money'
+import styles from './ProductCard.module.scss'
+
+type ProductCardProps = {
+  product: ProductSummary
+}
+
+// A product as Eneba's cards show it: cover, platform badge, name, region and
+// the lowest price, with the discount against the reference price.
+function ProductCard({ product }: ProductCardProps) {
+  const discount = discountPercent(product.priceCents, product.msrpCents)
+
+  return (
+    <article className={styles.card}>
+      <a className={styles.link} href={`/products/${product.slug}`}>
+        <div className={styles.cover}>
+          <img className={styles.coverImage} src={product.imageUrl} alt="" loading="lazy" />
+          <span className={`${styles.badge} ${styles.platform}`}>{product.platformLabel}</span>
+        </div>
+        <div className={styles.body}>
+          <h3 className={styles.name}>{product.name}</h3>
+          <span className={styles.region}>{product.regionLabel}</span>
+          <div className={styles.price}>
+            <span className={styles.from}>
+              From
+              {discount !== null && product.msrpCents !== null && (
+                <>
+                  {' '}
+                  <s>{formatPrice(product.msrpCents)}</s> <span className={styles.discount}>-{discount}%</span>
+                </>
+              )}
+            </span>
+            <span className={styles.amount}>{formatPrice(product.priceCents)}</span>
+          </div>
+        </div>
+      </a>
+    </article>
+  )
+}
+
+export default ProductCard

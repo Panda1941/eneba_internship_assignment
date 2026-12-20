@@ -18,5 +18,13 @@ func NewServer(db *pgxpool.Pool, corsOrigins []string) *Server {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", s.handleHealth)
+
+	// The homepage layout, then one endpoint per block's content.
+	mux.HandleFunc("GET /api/home", s.handleHome)
+	mux.HandleFunc("GET /api/home/banners", s.handleBanners)
+	mux.HandleFunc("GET /api/home/categories", s.handleCategories)
+	mux.HandleFunc("GET /api/home/best-sellers", s.handleBestSellers)
+	mux.HandleFunc("GET /api/home/deals", s.handleDeals)
+	mux.HandleFunc("GET /api/home/new-releases", s.handleNewReleases)
 	return withCORS(s.corsOrigins, mux)
 }
