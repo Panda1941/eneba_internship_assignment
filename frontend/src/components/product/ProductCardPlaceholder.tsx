@@ -4,9 +4,9 @@ import styles from './ProductCard.module.scss'
 // The shape of a product card (cover, badge, name, price) with no data in it.
 function ProductCardPlaceholder() {
   return (
-    <article className={styles.card} aria-busy="true">
+    <article className={styles.card} aria-hidden="true">
       <div className={styles.cover}>
-        <Skeleton className={styles.coverImage} />
+        <Skeleton shape="block" className={styles.coverImage} />
         <Skeleton className={styles.badge} width={76} height={20} />
       </div>
       <div className={styles.body}>

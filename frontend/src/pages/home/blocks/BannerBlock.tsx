@@ -8,7 +8,7 @@ function BannerBlock() {
   return (
     <section className={styles.banner} aria-label="Featured">
       <div className={styles.main}>
-        <Skeleton className={styles.fill} />
+        <Skeleton shape="block" className={styles.fill} />
         <div className={styles.mainContent}>
           <Skeleton shape="text" width="60%" height={48} />
           <Skeleton shape="text" width="40%" height={48} />
@@ -17,7 +17,7 @@ function BannerBlock() {
       </div>
       {Array.from({ length: SIDE_PROMO_COUNT }, (_, index) => (
         <div key={index} className={styles.promo}>
-          <Skeleton className={styles.fill} />
+          <Skeleton shape="block" className={styles.fill} />
         </div>
       ))}
     </section>

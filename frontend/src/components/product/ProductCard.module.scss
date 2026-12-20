@@ -27,10 +27,9 @@
 .coverImage {
   position: absolute;
   inset: 0;
-  border-radius: $radius-none;
 }
 
-.badge {
+.cover .badge {
   position: absolute;
   left: 0;
   bottom: 0;

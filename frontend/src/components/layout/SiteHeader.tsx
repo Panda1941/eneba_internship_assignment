@@ -29,7 +29,7 @@ function SiteHeader() {
           <button type="button" className={styles.iconButton} aria-label="Cart">
             <Icon name="cart" />
           </button>
-          <a href="/login" className={styles.account}>
+          <a href="/login" className={styles.account} aria-label="Log in or register">
             <Icon name="user" />
             <span>Log in | Register</span>
           </a>

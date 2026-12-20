@@ -1,6 +1,7 @@
 @use 'tokens' as *;
 
 $banner-height: clamp(220px, 20vw, 400px);
+$cta-width: 270px;
 
 .banner {
   display: grid;
@@ -30,7 +31,6 @@ $banner-height: clamp(220px, 20vw, 400px);
 .fill {
   position: absolute;
   inset: 0;
-  border-radius: $radius-none;
 }
 
 .mainContent {
@@ -44,7 +44,7 @@ $banner-height: clamp(220px, 20vw, 400px);
 }
 
 .cta {
-  width: 270px;
+  width: $cta-width;
   height: $control-height;
   margin-top: $space-md;
 }

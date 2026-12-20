@@ -4,7 +4,7 @@ import styles from './Skeleton.module.scss'
 type SkeletonProps = {
   width?: CSSProperties['width']
   height?: CSSProperties['height']
-  shape?: 'rect' | 'text' | 'circle'
+  shape?: 'rect' | 'block' | 'text' | 'circle'
   className?: string
 }
 

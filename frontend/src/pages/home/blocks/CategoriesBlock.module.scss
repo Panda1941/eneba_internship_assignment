@@ -1,5 +1,7 @@
 @use 'tokens' as *;
 
+$item-width: 90px;
+
 .wrapper {
   @include container;
   display: flex;
@@ -23,7 +25,7 @@
   align-items: center;
   gap: $space-xs;
   flex-shrink: 0;
-  width: 90px;
+  width: $item-width;
   padding-block: $space-xs;
   font-size: $font-size-xs;
 }
