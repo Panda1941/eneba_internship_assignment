@@ -1,0 +1,21 @@
+@use 'colors';
+
+// Shadows, motion and stacking order.
+
+$shadow-card: 0 7px 15px 0 rgba(0, 0, 0, 0.2);
+$shadow-inset: inset 0 1px 3px colors.$color-bg-deep;
+
+$duration-fast: 100ms;
+$duration-base: 150ms;
+$easing-base: ease-in-out;
+
+@mixin transition($properties...) {
+  transition-property: $properties;
+  transition-duration: $duration-base;
+  transition-timing-function: $easing-base;
+}
+
+$z-header: 100;
+$z-dropdown: 200;
+$z-modal: 300;
+$z-toast: 400;

@@ -1,0 +1,47 @@
+@use 'tokens' as *;
+
+$item-width: 90px;
+
+.wrapper {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: $space-md;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-xs;
+  flex-shrink: 0;
+  width: $item-width;
+  padding-block: $space-xs;
+  font-size: $font-size-xs;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $color-text-muted;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-text;
+    }
+  }
+}

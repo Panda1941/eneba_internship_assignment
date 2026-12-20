@@ -1,0 +1,158 @@
+@use 'tokens' as *;
+
+$logo-height: 50px;
+$nav-highlight-height: 36px;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-header;
+  background: $color-bg-page;
+
+  // The wrapped mobile header is too tall to pin.
+  @include below($breakpoint-md) {
+    position: static;
+  }
+}
+
+.top {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  height: $header-height;
+
+  @include below($breakpoint-md) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: $space-sm;
+  }
+}
+
+.logo {
+  flex-shrink: 0;
+
+  img {
+    height: $logo-height;
+    width: auto;
+  }
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  height: $control-height-lg;
+  padding-inline: $space-sm;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  color: $color-text-muted;
+  @include transition(border-color);
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: none;
+    @include text-label;
+    color: $color-text;
+    outline: none;
+
+    &::placeholder {
+      color: $color-text-muted;
+    }
+  }
+
+  @include below($breakpoint-md) {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin-left: auto;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  padding: $space-2xs;
+  border: none;
+  background: none;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+  @include text-label;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+
+  @include below($breakpoint-sm) {
+    span {
+      display: none;
+    }
+  }
+}
+
+.nav {
+  background: $color-bg-surface;
+}
+
+.navInner {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  height: $nav-height;
+  overflow: hidden;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: 0;
+  border: none;
+  background: none;
+  @include text-label;
+  flex-shrink: 0;
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  font-size: $font-size-sm;
+
+  @include below($breakpoint-md) {
+    display: none;
+  }
+}
+
+.navHighlight {
+  height: $nav-highlight-height;
+  flex-shrink: 0;
+}

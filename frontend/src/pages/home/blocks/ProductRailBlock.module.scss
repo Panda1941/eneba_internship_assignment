@@ -1,0 +1,25 @@
+@use 'tokens' as *;
+
+.rail {
+  @include container;
+}
+
+.title {
+  margin-bottom: $space-md;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: $space-md;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: $space-sm;
+  }
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-xs;
+  }
+}

@@ -26,12 +26,12 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [x] AI log export (`docs/ai-logs/`)
 - [ ] Data model (designed, see below; not yet migrated)
 - [ ] Store
-- [ ] Homepage
+- [ ] Homepage (layout with placeholder blocks done; no API yet)
 - [ ] Search
 - [ ] Product page
 - [ ] Authentication
 - [ ] Checkout
-- [ ] Eneba styling
+- [ ] Eneba styling (design tokens done)
 - [ ] Deployment on Railway
 
 ## Data model
@@ -74,3 +74,9 @@ order_items  id, order_id, offer_id, price_cents (price at purchase), key_id
 | 2026-12-18 | Payment through Stripe in test mode. | Real payment-provider flow with no real money. |
 | 2026-12-18 | Two Railway services: the Go API and the static frontend. | Matches the two apps in the repo. Consequence: `*.up.railway.app` is on the Public Suffix List, so the two services are cross-site and cookies between them count as third-party. |
 | 2026-12-18 | Normalized data model: `products` → `offers` → `keys` (see Data model). | Matches Eneba's product and seller split, and every key can be traced to the seller who sold it. Rejected: offers as JSONB on the product (no foreign keys, awkward price sorting, stock races) and cached `min_price` columns (stale-data risk we don't need at seed-data scale). |
+| 2026-12-20 | SCSS design tokens in `frontend/src/styles/`, CSS Modules per component. Values copied from eneba.com's live stylesheet. | No magic numbers in components, and every value traces back to Eneba. |
+| 2026-12-20 | Root font size 62.5% (1rem = 10px), Eneba's own convention. | Rem values read as pixels and still follow the user's browser font size. |
+| 2026-12-20 | Metropolis font from `@fontsource/metropolis` (weights 400, 500, 700), not hotlinked from Eneba's CDN. | Same typeface Eneba uses, self-hosted, open license. Latin subset only, so Lithuanian letters fall back to Arial. |
+| 2026-12-20 | Page background `#4618ac` and nav and cards `#351183`, both from eneba.com's CSS, not sampled from a screenshot. | The reference screenshot is about 20% darker than the live site, so sampled colors drift. One source keeps the palette consistent. |
+| 2026-12-20 | Eneba's own logo SVG (`frontend/src/assets/eneba-logo.svg`), copied from `static.eneba.games/branding/v2/logoFull.svg`. | The brief asks for Eneba's look; a local copy avoids hotlinking their CDN. |
+| 2026-12-20 | The homepage renders a list of typed blocks (`homeLayout.ts`). Today it is a placeholder layout with skeletons; later `GET /api/home` returns it. | The brief forbids hardcoded content, so blocks only take their shape from the frontend. |

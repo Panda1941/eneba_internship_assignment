@@ -1,0 +1,52 @@
+// Typography tokens. The root font size is 62.5%, so 1rem = 10px and
+// 1.6rem = 16px, the same convention eneba.com uses.
+
+$font-family-base: 'Metropolis', Arial, Helvetica, sans-serif;
+
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-bold: 700;
+
+$font-size-2xs: 1rem; // 10px
+$font-size-xs: 1.2rem; // 12px: labels, meta, badges
+$font-size-sm: 1.4rem; // 14px: nav, secondary text
+$font-size-md: 1.6rem; // 16px: body
+$font-size-lg: 1.8rem; // 18px
+$font-size-xl: 2rem; // 20px: prices
+$font-size-2xl: 2.4rem; // 24px
+$font-size-3xl: 3rem; // 30px
+
+// Fluid headings, copied from eneba.com: they grow slightly with the viewport.
+$font-size-h1: calc(2rem + 0.8vw);
+$font-size-h2: calc(1.76rem + 0.5333vw); // section titles, ~28px at 1920px
+$font-size-h3: calc(1.68rem + 0.2667vw);
+$font-size-h4: calc(1.64rem + 0.1333vw);
+
+$line-height-none: 1;
+$line-height-tight: 1.2;
+$line-height-base: 1.5;
+
+// One mixin per text style, so components never mix sizes and weights by hand.
+@mixin text-heading($size: $font-size-h2) {
+  font-size: $size;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+}
+
+@mixin text-body {
+  font-size: $font-size-md;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-base;
+}
+
+@mixin text-label {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-tight;
+}
+
+@mixin text-caption {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-tight;
+}
