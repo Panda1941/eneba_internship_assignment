@@ -2,10 +2,9 @@
 
 // Backgrounds, darkest to lightest
 $color-bg-deep: #1f0a4d; // inset shadows, deepest wells
-$color-bg-nav: #2c0e6c; // category nav bar under the header
-$color-bg-page: #38138a; // page and header background (value given by Paul)
-$color-bg-surface: #4618ac; // cards, panels (eneba.com's body background)
-$color-bg-surface-hover: #5825cc;
+$color-bg-surface: #351183; // cards, menus, the category nav bar
+$color-bg-page: #4618ac; // page and header (eneba.com's body background)
+$color-bg-raised: #5825cc; // hover and selected states on dark surfaces
 $color-bg-input: rgba(0, 0, 0, 0.2);
 $color-bg-overlay: rgba(0, 0, 0, 0.55);
 

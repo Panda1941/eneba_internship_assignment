@@ -1,3 +1,4 @@
+import logoUrl from '../../assets/eneba-logo.svg'
 import Icon from '../ui/Icon'
 import Skeleton from '../ui/Skeleton'
 import styles from './SiteHeader.module.scss'
@@ -9,9 +10,8 @@ function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.top}>
-        <a href="/" className={styles.logo} aria-label="Home">
-          <span className={styles.logoMark} />
-          <span className={styles.logoText}>eneba</span>
+        <a href="/" className={styles.logo}>
+          <img src={logoUrl} alt="Eneba home" />
         </a>
 
         <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>

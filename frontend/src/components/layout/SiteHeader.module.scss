@@ -1,6 +1,6 @@
 @use 'tokens' as *;
 
-$logo-mark-size: 44px;
+$logo-height: 50px;
 $nav-highlight-height: 36px;
 
 .header {
@@ -30,23 +30,12 @@ $nav-highlight-height: 36px;
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  gap: $space-2xs;
   flex-shrink: 0;
-}
 
-.logoMark {
-  width: $logo-mark-size;
-  height: $logo-mark-size;
-  border-radius: $radius-round;
-  background: conic-gradient($color-primary, $color-sale-light, $color-success, $color-primary);
-}
-
-.logoText {
-  font-size: $font-size-3xl;
-  font-weight: $font-weight-bold;
-  line-height: $line-height-none;
+  img {
+    height: $logo-height;
+    width: auto;
+  }
 }
 
 .search {
@@ -129,7 +118,7 @@ $nav-highlight-height: 36px;
 }
 
 .nav {
-  background: $color-bg-nav;
+  background: $color-bg-surface;
 }
 
 .navInner {
