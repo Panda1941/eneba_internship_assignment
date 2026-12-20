@@ -5,6 +5,7 @@ $icon-size: 32px;
 
 .wrapper {
   @include container;
+  margin-block: $space-xl;
   display: flex;
   align-items: center;
   gap: $space-xs;

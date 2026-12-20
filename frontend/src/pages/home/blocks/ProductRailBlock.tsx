@@ -14,15 +14,17 @@ type ProductRailBlockProps = {
   title: string
   source: string
   linkUrl?: string
+  // Draw the rail on the darker band.
+  shaded?: boolean
 }
 
 // A titled row of product cards (best sellers, deals and the like) that
 // scrolls sideways, as on eneba.com.
-function ProductRailBlock({ title, source, linkUrl }: ProductRailBlockProps) {
+function ProductRailBlock({ title, source, linkUrl, shaded = false }: ProductRailBlockProps) {
   const { state, retry } = useRequest((signal) => getProducts(source, signal), source)
   const titleId = useId()
 
-  if (state.status === 'loading') return <ProductRailSkeleton title={title} />
+  if (state.status === 'loading') return <ProductRailSkeleton title={title} shaded={shaded} />
   if (state.status === 'error') {
     return <BlockError message={`Couldn't load ${title.toLowerCase()}.`} onRetry={retry} />
   }
@@ -30,7 +32,7 @@ function ProductRailBlock({ title, source, linkUrl }: ProductRailBlockProps) {
   if (state.data.length === 0) return null
 
   return (
-    <section className={styles.rail} aria-labelledby={titleId}>
+    <RailBand shaded={shaded} labelledBy={titleId}>
       <h2 className={styles.title} id={titleId}>
         {title}
       </h2>
@@ -46,6 +48,23 @@ function ProductRailBlock({ title, source, linkUrl }: ProductRailBlockProps) {
           Show all
         </a>
       )}
+    </RailBand>
+  )
+}
+
+function RailBand({ shaded, labelledBy, busy, children }: {
+  shaded: boolean
+  labelledBy?: string
+  busy?: boolean
+  children: ReactNode
+}) {
+  return (
+    <section
+      className={[styles.band, shaded && styles.shaded].filter(Boolean).join(' ')}
+      aria-labelledby={labelledBy}
+      aria-busy={busy}
+    >
+      <div className={styles.rail}>{children}</div>
     </section>
   )
 }
@@ -54,16 +73,23 @@ function ProductRailBlock({ title, source, linkUrl }: ProductRailBlockProps) {
 // there is more to scroll that way, and one click moves by the cards fully in view.
 function RailTrack({ label, children }: { label: string; children: ReactNode }) {
   const listRef = useRef<HTMLUListElement>(null)
+  const prevRef = useRef<HTMLButtonElement>(null)
+  const nextRef = useRef<HTMLButtonElement>(null)
   const [canScroll, setCanScroll] = useState({ prev: false, next: false })
 
   const update = useCallback(() => {
     const list = listRef.current
     if (!list) return
     // A pixel of slack absorbs subpixel rounding at either end.
-    setCanScroll({
-      prev: list.scrollLeft > 1,
-      next: list.scrollLeft + list.clientWidth < list.scrollWidth - 1,
-    })
+    const prev = list.scrollLeft > 1
+    const next = list.scrollLeft + list.clientWidth < list.scrollWidth - 1
+    // An arrow that is about to disappear hands keyboard focus to the other
+    // one, so focus never drops back to the top of the page.
+    const focused = document.activeElement
+    if (!next && focused === nextRef.current) prevRef.current?.focus()
+    if (!prev && focused === prevRef.current) nextRef.current?.focus()
+    // Scroll events fire many times a second; re-render only on a change.
+    setCanScroll((current) => (current.prev === prev && current.next === next ? current : { prev, next }))
   }, [])
 
   useEffect(() => {
@@ -92,6 +118,7 @@ function RailTrack({ label, children }: { label: string; children: ReactNode }) 
       </ul>
       {canScroll.prev && (
         <button
+          ref={prevRef}
           type="button"
           className={`${styles.arrow} ${styles.prev}`}
           aria-label={`Previous ${label.toLowerCase()}`}
@@ -102,6 +129,7 @@ function RailTrack({ label, children }: { label: string; children: ReactNode }) 
       )}
       {canScroll.next && (
         <button
+          ref={nextRef}
           type="button"
           className={`${styles.arrow} ${styles.next}`}
           aria-label={`More ${label.toLowerCase()}`}
@@ -116,9 +144,9 @@ function RailTrack({ label, children }: { label: string; children: ReactNode }) 
 
 // The rail's shape while its products load. With no title yet (while the
 // homepage layout itself loads), the heading is a skeleton too.
-export function ProductRailSkeleton({ title }: { title?: string }) {
+export function ProductRailSkeleton({ title, shaded = false }: { title?: string; shaded?: boolean }) {
   return (
-    <section className={styles.rail} aria-busy="true">
+    <RailBand shaded={shaded} busy>
       {title ? (
         <h2 className={styles.title}>{title}</h2>
       ) : (
@@ -134,7 +162,7 @@ export function ProductRailSkeleton({ title }: { title?: string }) {
           ))}
         </ul>
       </div>
-    </section>
+    </RailBand>
   )
 }
 

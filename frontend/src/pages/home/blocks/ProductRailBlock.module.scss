@@ -4,8 +4,17 @@
 // hints that it scrolls, as on eneba.com.
 $card-width: 200px;
 $card-width-sm: 150px;
-$arrow-size: 40px;
 $show-all-width: 194px;
+
+.band {
+  padding-block: $space-2xl $space-xl;
+}
+
+.shaded {
+  --card-bg: #{$color-bg-deep};
+  --card-border: #{$color-border-strong};
+  background: $color-bg-surface;
+}
 
 .rail {
   @include container;
@@ -50,8 +59,8 @@ $show-all-width: 194px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: $arrow-size;
-  height: $arrow-size;
+  width: $control-height;
+  height: $control-height;
   padding: 0;
   border: none;
   border-radius: $radius-xs;

@@ -1,14 +1,17 @@
 @use 'tokens' as *;
 
 // Shared by ProductCard and ProductCardPlaceholder, so both keep the same box.
+// A parent can set --card-bg and --card-border, so cards stay distinct on a
+// darker section (see ProductRailBlock's shaded band).
 
 .card {
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  border: 1px solid var(--card-border, transparent);
   border-radius: $radius-xs;
-  background: $color-bg-surface;
+  background: var(--card-bg, #{$color-bg-surface});
   @include transition(transform, box-shadow);
 
   @include can-hover {
