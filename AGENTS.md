@@ -29,6 +29,7 @@ Backend (from `backend/`):
 go run ./cmd/api                # http://localhost:8080, migrations run on startup
 go vet ./...
 go test ./...
+go run ./cmd/seed               # demo data into an empty database (-reset wipes it first)
 ```
 
 Frontend (from `frontend/`):

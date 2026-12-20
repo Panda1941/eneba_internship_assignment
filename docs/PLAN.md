@@ -24,7 +24,7 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 
 - [x] Repo skeleton: Go API with health check, React app, Postgres in Docker, migrations on startup
 - [x] AI log export (`docs/ai-logs/`)
-- [ ] Data model (designed, see below; not yet migrated)
+- [x] Data model (migration `00002` and seed script)
 - [ ] Store
 - [ ] Homepage (layout with placeholder blocks done; no API yet)
 - [ ] Search
@@ -36,29 +36,39 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 
 ## Data model
 
-Normalized: a product has many offers (one per seller), and an offer has many keys.
+Migration `00002_marketplace_schema.sql`. Normalized: a product has many offers (one per seller), and an offer has many keys. `go run ./cmd/seed` fills it with demo data.
 
 ```
 sellers      id, name, rating
-products     id, slug, name, description, image_url, platform, region, type, release_date
-offers       id, product_id, seller_id, price_cents, currency          (unique product + seller)
-keys         id, offer_id, code, status (available/reserved/sold), order_item_id
-users        id, email, password_hash
-orders       id, user_id, status, total_cents, stripe_session_id
-order_items  id, order_id, offer_id, price_cents (price at purchase), key_id
+products     id, slug, name, description, image_url, platform, region, type, release_date,
+             developer, publisher, genres[], msrp_cents
+offers       id, product_id, seller_id, price_cents                  (unique product + seller)
+keys         id, offer_id, code, status (available/reserved/sold)
+users        id, email (unique, case-insensitive), password_hash
+orders       id, user_id, status (pending/paid/cancelled), total_cents, stripe_session_id,
+             expires_at, paid_at
+order_items  id, order_id, offer_id, price_cents (price at purchase), key_id (unique)
+banners      id, title, image_url, image_narrow_url, link_url, position, active
 ```
 
-- **Platform and region live on the product**, as on Eneba, where "Steam Key EUROPE" and "Steam Key GLOBAL" are separate pages. The filters become plain `WHERE` clauses.
-- **The catalog price is the product's lowest offer price**, computed with a join and `MIN()`. Filtering and sorting by price use it.
-- **Prices are integer cents.**
-- **Stock is the count of a seller's `available` keys.** Keys are seeded rows, not generated at purchase.
-- **Checkout reserves keys with `SELECT … FOR UPDATE SKIP LOCKED`**, so two buyers never get the same key.
+- **Platform and region live on the product**, as on Eneba, where "Steam Key EUROPE" and "Steam Key GLOBAL" are separate pages. The filters become plain `WHERE` clauses. `platform`, `region` and `type` are text with `CHECK` constraints, so the filter options are a fixed, known list.
+- **The catalog price is the lowest price among the product's in-stock offers**, computed with a join and `MIN()`. Filtering, sorting and deals use it, so a buyer never sees a price they can't buy.
+- **Prices are integer cents, all in EUR.** No currency column.
+- **Stock is the count of a seller's `available` keys.** Keys are seeded rows, not generated at purchase. Offers with no stock are hidden on the product page; products with no stock are hidden from the catalog.
+- **Checkout reserves keys with `SELECT … FOR UPDATE SKIP LOCKED`**, so two buyers never get the same key. The order starts `pending` with `expires_at` 30 minutes ahead, the same expiry as its Stripe Checkout session (Stripe's minimum).
+- **The Stripe webhook marks an order `paid`** and its keys `sold`, with `WHERE status = 'pending'`. If that updates nothing (the order was already cancelled), it refunds through Stripe and logs it.
+- **A sweeper cancels pending orders 5 minutes past `expires_at`.** The grace period lets a payment that started just before expiry finish. In one transaction it sets the order `cancelled`, its keys back to `available`, and clears `order_items.key_id`.
+- **One order item is one key.** Two copies are two rows. `order_items.key_id` is the only link between a key and an order, and it is unique.
 - **Order items copy the price** at purchase, so old orders stay correct when a seller changes a price.
+- **Search** uses the trigram index on `products.name`. `word_similarity` (`<%`) handles typos: "eldn ring" finds Elden Ring, where plain `similarity` (`%`) does not.
+- **Homepage blocks** each read their own data: banners from `banners`, best sellers from paid `order_items` counted per product, deals from products whose lowest offer is below `msrp_cents`. The category icon row comes from the platform and type values.
+- **Banners** are images with their text baked in, as on Eneba: a wide image for the active slide and a narrow one for collapsed tiles. Clicking a slide opens `link_url`, an in-app path to the deal it advertises.
+- **Catalog rows are never cascade-deleted.** Offers, keys and order items keep their foreign keys without `ON DELETE CASCADE`, so deleting a product or seller that has sold a key fails instead of erasing order history.
+- **Key codes are stored as plain text.** Fine for a demo; a real shop would encrypt them.
 
 ## Open questions
 
 - Auth: JWT is the lean (see the decision on two services, which rules out cookies). The likely token store is `localStorage` with an expiry of about a day. Malicious script on the page could read it; we accept that as a known limitation.
-- Cart: kept in the browser or in a server table?
 
 ## Decisions
 
@@ -80,3 +90,12 @@ order_items  id, order_id, offer_id, price_cents (price at purchase), key_id
 | 2026-12-20 | Page background `#4618ac` and nav and cards `#351183`, both from eneba.com's CSS, not sampled from a screenshot. | The reference screenshot is about 20% darker than the live site, so sampled colors drift. One source keeps the palette consistent. |
 | 2026-12-20 | Eneba's own logo SVG (`frontend/src/assets/eneba-logo.svg`), copied from `static.eneba.games/branding/v2/logoFull.svg`. | The brief asks for Eneba's look; a local copy avoids hotlinking their CDN. |
 | 2026-12-20 | The homepage renders a list of typed blocks (`homeLayout.ts`). Today it is a placeholder layout with skeletons; later `GET /api/home` returns it. | The brief forbids hardcoded content, so blocks only take their shape from the frontend. |
+| 2026-12-20 | Cart lives in the browser (`localStorage`). | Guests can fill a cart before signing in; the server re-checks prices and stock at checkout. No table needed. |
+| 2026-12-20 | Banners get their own table; text is baked into the images; a click opens `link_url`. | The brief wants each homepage block from its own backend source. Matches how eneba.com's carousel works. |
+| 2026-12-20 | Best sellers are counted from seeded paid orders, not a `sales_count` column. | Real data from the same tables checkout writes to, and no cached counter to go stale. |
+| 2026-12-20 | `products.msrp_cents` is the reference price; a deal is a lowest offer below it. | Eneba shows discounts as "-35%", which needs a price to compare against. |
+| 2026-12-20 | Reservations expire with the order (`orders.expires_at`, 30 min), not per key. | One timestamp per checkout, the same as the Stripe session's. Chose this over the earlier `keys.reserved_until` idea because cancelling the order has to clear `order_items.key_id` anyway, or the unique key link would block the key's next sale. |
+| 2026-12-20 | Seed images are Steam store art referenced by URL (portrait `library_600x900.jpg`, `header.jpg` for DLCs without one). | Real covers without hosting them. |
+| 2026-12-20 | Catalog price and deals use only in-stock offers. | An out-of-stock cheapest offer would advertise a price nobody can pay. |
+| 2026-12-20 | `seed -reset` refuses to run unless `DATABASE_URL` points at localhost. | It truncates users and orders; a shell still holding the Railway URL must not wipe production. |
+| 2026-12-20 | Seed buyers have password hash `!` and `@seed.invalid` emails. | They exist only to own the seeded orders; no password can match, so nobody can sign in as them. |
