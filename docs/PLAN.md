@@ -26,7 +26,7 @@ Purchase flow: Homepage or Search â†’ Product page â†’ Cart â†’ Checkout (sign-i
 - [x] AI log export (`docs/ai-logs/`)
 - [x] Data model (migration `00002` and seed script)
 - [ ] Store
-- [ ] Homepage (layout with placeholder blocks done; no API yet)
+- [x] Homepage (`GET /api/home` layout, one endpoint per block)
 - [ ] Search
 - [ ] Product page
 - [ ] Authentication
@@ -62,9 +62,23 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 - **Order items copy the price** at purchase, so old orders stay correct when a seller changes a price.
 - **Search** uses the trigram index on `products.name`. `word_similarity` (`<%`) handles typos: "eldn ring" finds Elden Ring, where plain `similarity` (`%`) does not.
 - **Homepage blocks** each read their own data: banners from `banners`, best sellers from paid `order_items` counted per product, deals from products whose lowest offer is below `msrp_cents`. The category icon row comes from the platform and type values.
-- **Banners** are images with their text baked in, as on Eneba: a wide image for the active slide and a narrow one for collapsed tiles. Clicking a slide opens `link_url`, an in-app path to the deal it advertises.
+- **Banners** have a wide image for the active slide and a narrow one for collapsed tiles. Clicking a slide opens `link_url`, an in-app path to the deal it advertises. The seed uses Steam art, so the frontend draws `title` over the image (see Decisions).
 - **Catalog rows are never cascade-deleted.** Offers, keys and order items keep their foreign keys without `ON DELETE CASCADE`, so deleting a product or seller that has sold a key fails instead of erasing order history.
 - **Key codes are stored as plain text.** Fine for a demo; a real shop would encrypt them.
+
+## Homepage API
+
+`GET /api/home` returns the ordered block list. Each block names the endpoint its content comes from, and the frontend fetches each one separately, so a failing block shows its own error and the rest still render.
+
+| Block | Endpoint | Source |
+|---|---|---|
+| Banner carousel | `GET /api/home/banners` | Active rows of `banners`, by `position`. |
+| Category row | `GET /api/home/categories` | Product types, then platforms, that have in-stock products. Links to `/store?type=…` or `/store?platform=…`. |
+| Best sellers | `GET /api/home/best-sellers` | Keys sold in `paid` orders, counted per product. |
+| Deals | `GET /api/home/deals` | Lowest in-stock offer below `msrp_cents`, biggest discount percentage first. |
+| New releases | `GET /api/home/new-releases` | Released products (`release_date <= today`), newest first. |
+
+Product rails return 10 products, each with the catalog price (cheapest in-stock offer) and `msrpCents`. Queries live in `backend/internal/catalog`.
 
 ## Open questions
 
@@ -99,3 +113,7 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 | 2026-12-20 | Catalog price and deals use only in-stock offers. | An out-of-stock cheapest offer would advertise a price nobody can pay. |
 | 2026-12-20 | `seed -reset` refuses to run unless `DATABASE_URL` points at localhost. | It truncates users and orders; a shell still holding the Railway URL must not wipe production. |
 | 2026-12-20 | Seed buyers have password hash `!` and `@seed.invalid` emails. | They exist only to own the seeded orders; no password can match, so nobody can sign in as them. |
+| 2026-12-20 | `GET /api/home` returns the block list (kind, title, `source` endpoint); each block fetches its own endpoint. Replaces the frontend `homeLayout.ts`. | The brief wants each block's content from its own backend source and nothing hardcoded in the frontend, block titles included. Separate requests let one block fail without blanking the page. |
+| 2026-12-20 | Banners use Steam hero art (wide) and the portrait cover (narrow), with the title and a "Shop now" button drawn by the frontend. Replaces the "text baked into images" decision for now. | No baked-text banner images exist yet, and Eneba's own slider images advertise their promos, not our catalog. Swap in baked-text images later by changing the seed URLs and dropping the overlay. |
+| 2026-12-20 | Display labels for platforms, regions and types (`Steam`, `GLOBAL`, `PlayStation`) come from the API (`backend/internal/catalog/labels.go`). | One list next to the schema's `CHECK` values; the frontend only maps categories to icons. |
+| 2026-12-20 | Rails list editions as separate cards, so one game can appear twice (Elden Ring Steam GLOBAL and EUROPE). | Matches the data model, where each platform and region is its own product, as on Eneba. Grouping by game needs a game id we don't have. |

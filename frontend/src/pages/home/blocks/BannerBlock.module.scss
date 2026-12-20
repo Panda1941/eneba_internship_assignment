@@ -2,29 +2,121 @@
 
 $banner-height: clamp(220px, 20vw, 400px);
 $cta-width: 270px;
+// The active slide takes this many times the width of a collapsed tile.
+$active-grow: 7;
+$slide-duration: 400ms;
+$title-max-width: 60%;
+$content-min-width: min(100vw, 700px);
 
 .banner {
-  display: grid;
-  grid-template-columns: 7fr repeat(3, 1fr);
+  display: flex;
   height: $banner-height;
-
-  @include below($breakpoint-md) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.main,
-.promo {
-  position: relative;
-  overflow: hidden;
   background: $color-bg-surface;
 }
 
-.promo {
-  border-left: 1px solid $color-bg-page;
+.slide {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: $color-bg-surface;
+  transition: flex-grow $slide-duration $easing-base;
 
+  & + & {
+    border-left: 1px solid $color-bg-page;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  // On narrow screens only the active slide shows; the rest rotate in.
   @include below($breakpoint-md) {
     display: none;
+  }
+}
+
+.active {
+  flex-grow: $active-grow;
+
+  @include below($breakpoint-md) {
+    display: block;
+  }
+}
+
+.link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+button.link .image {
+  opacity: 0.75;
+  @include transition(opacity);
+}
+
+@include can-hover {
+  button.link:hover .image {
+    opacity: 1;
+  }
+}
+
+// Title and call to action over a dark gradient, so the text stays readable
+// on any artwork. The minimum width keeps the text from reflowing while a
+// slide grows from a narrow tile; the slide clips it instead.
+.content {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  min-width: $content-min-width;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: $space-md;
+  padding: $space-xl;
+  background: linear-gradient(90deg, $color-bg-overlay 0%, transparent 70%);
+}
+
+.title {
+  max-width: $title-max-width;
+  @include text-heading($font-size-h1);
+
+  @include below($breakpoint-sm) {
+    max-width: 100%;
+  }
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: $control-height;
+  padding-inline: $space-lg;
+  border-radius: $radius-sm;
+  background: $color-primary;
+  color: $color-text-on-primary;
+  @include text-label;
+  @include transition(background-color);
+}
+
+@include can-hover {
+  .link:hover .cta {
+    background: $color-primary-hover;
   }
 }
 
@@ -33,7 +125,7 @@ $cta-width: 270px;
   inset: 0;
 }
 
-.mainContent {
+.skeletonContent {
   position: absolute;
   inset: 0;
   display: flex;
@@ -43,7 +135,7 @@ $cta-width: 270px;
   gap: $space-sm;
 }
 
-.cta {
+.skeletonCta {
   width: $cta-width;
   height: $control-height;
   margin-top: $space-md;

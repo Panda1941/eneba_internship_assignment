@@ -13,3 +13,11 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 		slog.Error("write json response", "error", err)
 	}
 }
+
+type errorResponse struct {
+	Error string `json:"error"`
+}
+
+func writeError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, errorResponse{Error: message})
+}

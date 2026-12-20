@@ -1,6 +1,7 @@
 @use 'tokens' as *;
 
 $item-width: 90px;
+$icon-size: 32px;
 
 .wrapper {
   @include container;
@@ -44,4 +45,24 @@ $item-width: 90px;
       color: $color-text;
     }
   }
+}
+
+a.item {
+  color: $color-text-soft;
+  text-align: center;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-text;
+    }
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: $icon-size;
+  height: $icon-size;
+  color: $color-text;
 }

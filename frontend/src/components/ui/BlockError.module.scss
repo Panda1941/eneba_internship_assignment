@@ -1,0 +1,28 @@
+@use 'tokens' as *;
+
+.error {
+  @include container;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  padding-block: $space-md;
+  color: $color-text-soft;
+  @include text-label;
+}
+
+.retry {
+  height: $control-height;
+  padding-inline: $space-md;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-sm;
+  background: none;
+  @include transition(background-color);
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-raised;
+    }
+  }
+}
