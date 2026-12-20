@@ -52,16 +52,18 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 ```
 
 - **Platform and region live on the product**, as on Eneba, where "Steam Key EUROPE" and "Steam Key GLOBAL" are separate pages. The filters become plain `WHERE` clauses. `platform`, `region` and `type` are text with `CHECK` constraints, so the filter options are a fixed, known list.
-- **The catalog price is the product's lowest offer price**, computed with a join and `MIN()`. Filtering and sorting by price use it.
+- **The catalog price is the lowest price among the product's in-stock offers**, computed with a join and `MIN()`. Filtering, sorting and deals use it, so a buyer never sees a price they can't buy.
 - **Prices are integer cents, all in EUR.** No currency column.
 - **Stock is the count of a seller's `available` keys.** Keys are seeded rows, not generated at purchase. Offers with no stock are hidden on the product page; products with no stock are hidden from the catalog.
 - **Checkout reserves keys with `SELECT … FOR UPDATE SKIP LOCKED`**, so two buyers never get the same key. The order starts `pending` with `expires_at` 30 minutes ahead, the same expiry as its Stripe Checkout session (Stripe's minimum).
-- **The Stripe webhook marks an order `paid`** and its keys `sold`. A sweeper cancels pending orders past `expires_at`, sets their keys back to `available` and clears `order_items.key_id`.
+- **The Stripe webhook marks an order `paid`** and its keys `sold`, with `WHERE status = 'pending'`. If that updates nothing (the order was already cancelled), it refunds through Stripe and logs it.
+- **A sweeper cancels pending orders 5 minutes past `expires_at`.** The grace period lets a payment that started just before expiry finish. In one transaction it sets the order `cancelled`, its keys back to `available`, and clears `order_items.key_id`.
 - **One order item is one key.** Two copies are two rows. `order_items.key_id` is the only link between a key and an order, and it is unique.
 - **Order items copy the price** at purchase, so old orders stay correct when a seller changes a price.
 - **Search** uses the trigram index on `products.name`. `word_similarity` (`<%`) handles typos: "eldn ring" finds Elden Ring, where plain `similarity` (`%`) does not.
 - **Homepage blocks** each read their own data: banners from `banners`, best sellers from paid `order_items` counted per product, deals from products whose lowest offer is below `msrp_cents`. The category icon row comes from the platform and type values.
 - **Banners** are images with their text baked in, as on Eneba: a wide image for the active slide and a narrow one for collapsed tiles. Clicking a slide opens `link_url`, an in-app path to the deal it advertises.
+- **Catalog rows are never cascade-deleted.** Offers, keys and order items keep their foreign keys without `ON DELETE CASCADE`, so deleting a product or seller that has sold a key fails instead of erasing order history.
 - **Key codes are stored as plain text.** Fine for a demo; a real shop would encrypt them.
 
 ## Open questions
@@ -94,4 +96,6 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 | 2026-12-20 | `products.msrp_cents` is the reference price; a deal is a lowest offer below it. | Eneba shows discounts as "-35%", which needs a price to compare against. |
 | 2026-12-20 | Reservations expire with the order (`orders.expires_at`, 30 min), not per key. | One timestamp per checkout, the same as the Stripe session's. Chose this over the earlier `keys.reserved_until` idea because cancelling the order has to clear `order_items.key_id` anyway, or the unique key link would block the key's next sale. |
 | 2026-12-20 | Seed images are Steam store art referenced by URL (portrait `library_600x900.jpg`, `header.jpg` for DLCs without one). | Real covers without hosting them. |
+| 2026-12-20 | Catalog price and deals use only in-stock offers. | An out-of-stock cheapest offer would advertise a price nobody can pay. |
+| 2026-12-20 | `seed -reset` refuses to run unless `DATABASE_URL` points at localhost. | It truncates users and orders; a shell still holding the Railway URL must not wipe production. |
 | 2026-12-20 | Seed buyers have password hash `!` and `@seed.invalid` emails. | They exist only to own the seeded orders; no password can match, so nobody can sign in as them. |

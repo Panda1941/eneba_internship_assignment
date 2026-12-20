@@ -2,7 +2,7 @@
 // paid orders (so best sellers has data) and homepage banners.
 //
 //	go run ./cmd/seed          # seeds an empty database, does nothing otherwise
-//	go run ./cmd/seed -reset   # deletes all marketplace data first, users and orders included
+//	go run ./cmd/seed -reset   # deletes all marketplace data first, users and orders included (local only)
 package main
 
 import (
@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -40,6 +41,10 @@ func main() {
 func run(reset bool) error {
 	ctx := context.Background()
 	cfg := config.Load()
+
+	if reset && !isLocal(cfg.DatabaseURL) {
+		return errors.New("-reset only runs against a local database; it deletes every user and order")
+	}
 
 	pool, err := database.Connect(ctx, cfg.DatabaseURL)
 	if err != nil {
@@ -70,6 +75,16 @@ func run(reset bool) error {
 		s := seeder{tx: tx, rng: rand.New(rand.NewPCG(2027, 1))}
 		return s.seed(ctx)
 	})
+}
+
+// isLocal reports whether the database URL points at this machine.
+func isLocal(databaseURL string) bool {
+	u, err := url.Parse(databaseURL)
+	if err != nil {
+		return false
+	}
+	host := u.Hostname()
+	return host == "localhost" || host == "127.0.0.1" || host == "::1"
 }
 
 type seeder struct {
@@ -154,10 +169,17 @@ func (s *seeder) insertCatalog(ctx context.Context, sellerIDs []int64) ([]produc
 				return nil, fmt.Errorf("insert product %s: %w", productSlug(g.slug, e), err)
 			}
 
+			// About one product in five sells at full price or above, so not
+			// every product is a deal. The rest sell at 45% to 95% of it.
+			fullPrice := s.rng.IntN(5) == 0
 			offerSellers := s.pick(sellerIDs, 2+s.rng.IntN(4))
 			for _, sellerID := range offerSellers {
-				// 45% to 95% of the reference price, ending in 9 cents like real shop prices.
-				price := e.msrpCents*(45+s.rng.IntN(51))/100/10*10 + 9
+				percent := 45 + s.rng.IntN(51)
+				if fullPrice {
+					percent = 100 + s.rng.IntN(11)
+				}
+				// Prices end in 9 cents, like real shop prices.
+				price := e.msrpCents*percent/100/10*10 + 9
 				var offerID int64
 				err := s.tx.QueryRow(ctx,
 					`INSERT INTO offers (product_id, seller_id, price_cents) VALUES ($1, $2, $3) RETURNING id`,
@@ -223,7 +245,7 @@ func (s *seeder) insertOrders(ctx context.Context, products []product) (int, err
 		var orderID int64
 		err := s.tx.QueryRow(ctx, `
 			INSERT INTO orders (user_id, status, total_cents, stripe_session_id, expires_at, paid_at, created_at)
-			VALUES ($1, 'paid', 0, $2, $3, $3, $3)
+			VALUES ($1, 'paid', 0, $2, $3::timestamptz + interval '30 minutes', $3, $3)
 			RETURNING id`,
 			userIDs[s.rng.IntN(len(userIDs))], fmt.Sprintf("seed_%d", n+1), paidAt,
 		).Scan(&orderID)

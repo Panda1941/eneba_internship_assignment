@@ -31,11 +31,12 @@ CREATE TABLE products (
 -- Typo-tolerant search on product names (trigram similarity, pg_trgm from 00001).
 CREATE INDEX products_name_trgm_idx ON products USING gin (name gin_trgm_ops);
 
--- One seller's price for one product.
+-- One seller's price for one product. Catalog rows are never cascade-deleted:
+-- sold keys and order history must survive, so a delete that would reach them fails.
 CREATE TABLE offers (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    product_id  bigint NOT NULL REFERENCES products (id) ON DELETE CASCADE,
-    seller_id   bigint NOT NULL REFERENCES sellers (id) ON DELETE CASCADE,
+    product_id  bigint NOT NULL REFERENCES products (id),
+    seller_id   bigint NOT NULL REFERENCES sellers (id),
     price_cents integer NOT NULL CHECK (price_cents > 0),
     created_at  timestamptz NOT NULL DEFAULT now(),
     UNIQUE (product_id, seller_id)
@@ -47,7 +48,7 @@ CREATE INDEX offers_seller_id_idx ON offers (seller_id);
 -- available keys. Checkout moves a key to reserved, payment moves it to sold.
 CREATE TABLE keys (
     id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    offer_id   bigint NOT NULL REFERENCES offers (id) ON DELETE CASCADE,
+    offer_id   bigint NOT NULL REFERENCES offers (id),
     code       text NOT NULL UNIQUE,
     status     text NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'reserved', 'sold')),
     created_at timestamptz NOT NULL DEFAULT now()
