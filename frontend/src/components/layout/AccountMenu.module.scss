@@ -1,0 +1,27 @@
+@use 'tokens' as *;
+
+.login {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+  @include text-label;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+
+  @include below($breakpoint-sm) {
+    span {
+      display: none;
+    }
+  }
+}
+
+.email {
+  padding-block: $space-md;
+  overflow-wrap: anywhere;
+  font-size: $font-size-sm;
+}

@@ -3,6 +3,7 @@ import logoUrl from '../../assets/eneba-logo.svg'
 import CartPopover from '../cart/CartPopover'
 import Icon from '../ui/Icon'
 import Skeleton from '../ui/Skeleton'
+import AccountMenu from './AccountMenu'
 import styles from './SiteHeader.module.scss'
 
 // Placeholder widths for nav links until categories come from the API.
@@ -29,10 +30,7 @@ function SiteHeader() {
             <Icon name="heart" size={26} />
           </button>
           <CartPopover />
-          <Link to="/login" className={styles.account} aria-label="Log in or register">
-            <Icon name="user" size={26} />
-            <span>Log in | Register</span>
-          </Link>
+          <AccountMenu />
         </div>
       </div>
 

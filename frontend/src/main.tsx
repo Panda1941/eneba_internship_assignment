@@ -5,6 +5,9 @@ import '@fontsource/metropolis/500.css'
 import '@fontsource/metropolis/700.css'
 import './styles/global.scss'
 import App from './App.tsx'
+import { checkSession } from './auth/authStore.ts'
+
+void checkSession()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

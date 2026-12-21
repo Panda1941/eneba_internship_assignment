@@ -1,0 +1,76 @@
+@use 'tokens' as *;
+
+$label-height: 16px;
+
+.field {
+  display: flex;
+  align-items: center;
+  height: $control-height-lg;
+  border: 1px solid transparent;
+  background: $color-bg-input;
+  @include transition(border-color);
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
+}
+
+.invalid {
+  border-color: $color-sale-light;
+}
+
+.control {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+
+  input {
+    width: 100%;
+    height: 100%;
+    padding: $space-md $space-md $space-2xs;
+    border: none;
+    outline: none;
+    background: none;
+    font-size: $font-size-sm;
+
+    // The browser paints its own background on autofilled inputs. Delaying the
+    // change forever keeps the field in the site's colors.
+    &:autofill {
+      transition: background-color 0s 999999s, color 0s 999999s;
+    }
+  }
+
+  label {
+    position: absolute;
+    top: calc(50% - #{$label-height * 0.5});
+    left: $space-md;
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    line-height: $label-height;
+    pointer-events: none;
+    @include transition(top, font-size);
+  }
+
+  input:focus + label,
+  input:autofill + label,
+  input:not(:placeholder-shown) + label {
+    top: $space-2xs;
+    font-size: $font-size-xs;
+  }
+}
+
+.hint,
+.error {
+  margin-top: $space-2xs;
+  font-size: $font-size-xs;
+}
+
+.hint {
+  color: $color-text-light;
+}
+
+.error {
+  color: $color-text;
+  font-weight: $font-weight-bold;
+}

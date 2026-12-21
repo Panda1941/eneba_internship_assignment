@@ -1,7 +1,6 @@
 @use 'tokens' as *;
 
 $arrow-size: 12px;
-$badge-size: 18px;
 
 .trigger {
   position: relative;
@@ -19,23 +18,7 @@ $badge-size: 18px;
   }
 }
 
-.badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: $badge-size;
-  height: $badge-size;
-  padding-inline: $space-3xs;
-  border-radius: $radius-pill;
-  background: $color-sale;
-  color: $color-text;
-  font-size: $font-size-2xs;
-  font-weight: $font-weight-bold;
-  line-height: $badge-size;
-  text-align: center;
-}
-
-// --top, --right, --width and --arrow-right come from the cart button's position.
+// --top, --right, --width and --arrow-right come from the button's position.
 .popover {
   position: fixed;
   inset: calc(var(--top) + #{$arrow-size}) var(--right) auto auto;
@@ -98,24 +81,4 @@ $badge-size: 18px;
       color: $color-primary;
     }
   }
-}
-
-.empty {
-  padding-top: $space-md;
-  color: $color-text-light;
-  font-size: $font-size-sm;
-}
-
-// A long cart scrolls here, so the total and button stay visible.
-.lines {
-  min-height: 0;
-  padding-block: $space-md;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: $color-text-muted transparent;
-}
-
-.view {
-  flex-shrink: 0;
-  margin-top: $space-md;
 }

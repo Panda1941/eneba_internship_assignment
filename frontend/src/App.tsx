@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router/dom'
 import CheckoutHeader from './components/layout/CheckoutHeader'
 import SiteFooter from './components/layout/SiteFooter'
 import SiteHeader from './components/layout/SiteHeader'
+import AuthPage from './pages/auth/AuthPage'
 import CartPage from './pages/cart/CartPage'
 import HomePage from './pages/home/HomePage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
@@ -45,6 +46,8 @@ const router = createBrowserRouter([
     element: <CheckoutLayout />,
     children: [{ path: '/cart', element: <CartPage /> }],
   },
+  { path: '/login', element: <AuthPage mode="login" /> },
+  { path: '/register', element: <AuthPage mode="register" /> },
 ])
 
 function App() {

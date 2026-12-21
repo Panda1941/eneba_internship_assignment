@@ -1,0 +1,121 @@
+@use 'tokens' as *;
+
+$logo-height: 55px;
+$content-width: 1440px;
+$card-width: 380px;
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: $color-bg-deep;
+}
+
+.header {
+  padding: $space-md;
+
+  a {
+    display: inline-block;
+  }
+
+  img {
+    width: auto;
+    height: $logo-height;
+  }
+}
+
+.main {
+  --container-width: #{$content-width};
+
+  @include container;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-xl;
+  padding-block: $space-md $space-3xl;
+
+  @include below($breakpoint-md) {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: $space-lg;
+  }
+}
+
+.welcome {
+  @include text-heading($font-size-display);
+
+  @include below($breakpoint-md) {
+    font-size: $font-size-3xl;
+    text-align: center;
+
+    br {
+      display: none;
+    }
+  }
+}
+
+.card {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: $card-width;
+  padding: $space-lg $space-xl;
+  background: $color-bg-page;
+
+  @include below($breakpoint-sm) {
+    padding-inline: $space-md;
+  }
+}
+
+.title {
+  @include text-heading($font-size-xl);
+}
+
+.switch {
+  margin-block: $space-2xs $space-lg;
+  color: $color-text-light;
+  @include text-caption;
+
+  a {
+    color: $color-primary;
+    font-weight: $font-weight-bold;
+
+    @include can-hover {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+}
+
+.reveal {
+  align-self: stretch;
+  padding-inline: $space-sm;
+  border: none;
+  background: none;
+  color: $color-text-light;
+  @include text-caption;
+
+  @include can-hover {
+    &:hover {
+      color: $color-text;
+    }
+  }
+}
+
+.formError {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+}
+
+.notice {
+  margin-top: $space-md;
+  color: $color-text-light;
+  font-size: $font-size-xs;
+}
