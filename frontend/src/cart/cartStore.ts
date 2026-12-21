@@ -11,7 +11,6 @@ export type CartLine = {
 const STORAGE_KEY = 'cart'
 // GET /api/offers accepts at most this many ids.
 const MAX_LINES = 100
-const MAX_QUANTITY = 99
 
 const listeners = new Set<() => void>()
 let lines = read()
@@ -39,8 +38,8 @@ function parse(raw: string | null): CartLine[] {
   for (const item of value as Partial<CartLine>[]) {
     const offerId = Number(item?.offerId)
     const quantity = Number(item?.quantity)
-    if (Number.isSafeInteger(offerId) && offerId > 0 && Number.isInteger(quantity) && quantity > 0) {
-      byOffer.set(offerId, { offerId, quantity: Math.min(quantity, MAX_QUANTITY) })
+    if (Number.isSafeInteger(offerId) && offerId > 0 && Number.isSafeInteger(quantity) && quantity > 0) {
+      byOffer.set(offerId, { offerId, quantity })
     }
   }
   return [...byOffer.values()].slice(0, MAX_LINES)

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { ProductDetail } from '../../api/products'
 import Price from '../../components/product/Price'
 import { formatPrice } from '../../utils/money'
@@ -35,9 +36,9 @@ function BuyBox({ product }: { product: ProductDetail }) {
         <OfferActions offer={best} buyVariant="primary" />
       </div>
       {next && (
-        <a className={styles.more} href="#offers">
+        <Link className={styles.more} to="#offers">
           {others} more {others === 1 ? 'offer' : 'offers'} from {formatPrice(next.priceCents)}
-        </a>
+        </Link>
       )}
     </div>
   )
