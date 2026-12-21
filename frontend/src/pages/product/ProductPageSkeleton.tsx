@@ -5,7 +5,7 @@ const OFFER_COUNT = 3
 
 function ProductPageSkeleton() {
   return (
-    <main className={styles.page} aria-busy="true">
+    <main className={`${styles.wide} ${styles.page}`} aria-busy="true">
       <p className="visually-hidden">Loading</p>
       <Skeleton shape="text" width={240} className={styles.breadcrumbs} />
       <div className={styles.columns}>

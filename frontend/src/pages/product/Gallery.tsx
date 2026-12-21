@@ -55,7 +55,7 @@ function Gallery({ name, screenshots }: GalleryProps) {
         onClose={() => setOpen(null)}
         onKeyDown={onKeyDown}
         onClick={(event) => {
-          // Only the backdrop area outside the picture and buttons is the dialog itself.
+          // The dialog fills the window; anything but the picture and controls closes it.
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
@@ -68,7 +68,7 @@ function Gallery({ name, screenshots }: GalleryProps) {
               aria-label="Close"
               onClick={() => dialogRef.current?.close()}
             >
-              <Icon name="close" />
+              <Icon name="close" size={28} />
             </button>
             {count > 1 && (
               <>
@@ -78,7 +78,7 @@ function Gallery({ name, screenshots }: GalleryProps) {
                   aria-label="Previous screenshot"
                   onClick={() => step(-1)}
                 >
-                  <Icon name="chevron-left" />
+                  <Icon name="chevron-left" size={40} />
                 </button>
                 <button
                   type="button"
@@ -86,7 +86,7 @@ function Gallery({ name, screenshots }: GalleryProps) {
                   aria-label="Next screenshot"
                   onClick={() => step(1)}
                 >
-                  <Icon name="chevron-right" />
+                  <Icon name="chevron-right" size={40} />
                 </button>
                 <p className={styles.position} aria-live="polite">
                   {open + 1} / {count}

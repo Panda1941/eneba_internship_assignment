@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import logoUrl from '../../assets/eneba-logo.svg'
-import { cartCount, useCart } from '../../cart/cartStore'
+import CartPopover from '../cart/CartPopover'
 import Icon from '../ui/Icon'
 import Skeleton from '../ui/Skeleton'
 import styles from './SiteHeader.module.scss'
@@ -9,8 +9,6 @@ import styles from './SiteHeader.module.scss'
 const navPlaceholderWidths = [70, 90, 80, 70, 50, 80, 60, 90]
 
 function SiteHeader() {
-  const count = cartCount(useCart())
-
   return (
     <header className={styles.header}>
       <div className={styles.top}>
@@ -30,10 +28,7 @@ function SiteHeader() {
           <button type="button" className={styles.iconButton} aria-label="Wishlist">
             <Icon name="heart" />
           </button>
-          <Link to="/cart" className={styles.iconButton} aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
-            <Icon name="cart" />
-            {count > 0 && <span className={styles.badge}>{count}</span>}
-          </Link>
+          <CartPopover />
           <Link to="/login" className={styles.account} aria-label="Log in or register">
             <Icon name="user" />
             <span>Log in | Register</span>

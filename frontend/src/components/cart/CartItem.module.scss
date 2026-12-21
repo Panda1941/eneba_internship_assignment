@@ -2,6 +2,7 @@
 
 $cover-width: 90px;
 $cover-width-sm: 70px;
+$cover-width-compact: 50px;
 $step-size: 32px;
 
 .item {
@@ -15,6 +16,11 @@ $step-size: 32px;
     grid-template-columns: $cover-width-sm minmax(0, 1fr) auto;
     column-gap: $space-sm;
   }
+}
+
+.compact {
+  grid-template-columns: $cover-width-compact minmax(0, 1fr) auto;
+  gap: $space-3xs $space-xs;
 }
 
 .cover {

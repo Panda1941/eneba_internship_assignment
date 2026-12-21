@@ -2,7 +2,6 @@
 
 $logo-height: 50px;
 $nav-highlight-height: 36px;
-$badge-size: 18px;
 
 .header {
   position: sticky;
@@ -84,7 +83,6 @@ $badge-size: 18px;
 }
 
 .iconButton {
-  position: relative;
   display: grid;
   place-items: center;
   padding: $space-2xs;
@@ -97,22 +95,6 @@ $badge-size: 18px;
       color: $color-primary;
     }
   }
-}
-
-.badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: $badge-size;
-  height: $badge-size;
-  padding-inline: $space-3xs;
-  border-radius: $radius-pill;
-  background: $color-primary;
-  color: $color-text-on-primary;
-  font-size: $font-size-2xs;
-  font-weight: $font-weight-bold;
-  line-height: $badge-size;
-  text-align: center;
 }
 
 .account {

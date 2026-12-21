@@ -51,7 +51,7 @@ function ProductView({ product }: { product: ProductDetail }) {
   }
 
   return (
-    <main>
+    <main className={styles.wide}>
       <div className={styles.page}>
         <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
           <ol>

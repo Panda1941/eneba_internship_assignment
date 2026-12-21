@@ -1,0 +1,22 @@
+@use 'tokens' as *;
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: $space-md;
+  border-top: 1px solid $color-border;
+  font-weight: $font-weight-bold;
+
+  strong {
+    font-size: $font-size-3xl;
+    font-variant-numeric: tabular-nums;
+    line-height: $line-height-tight;
+  }
+}
+
+.count {
+  color: $color-text-soft;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-regular;
+}

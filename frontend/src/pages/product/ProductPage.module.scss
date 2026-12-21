@@ -1,8 +1,12 @@
 @use 'tokens' as *;
 
-$buy-width: 340px;
+$buy-width: 350px;
 $cover-width: 224px;
 $cover-width-sm: 110px;
+
+.wide {
+  --container-width: #{$container-width-wide};
+}
 
 .page {
   @include container;
@@ -58,13 +62,12 @@ $cover-width-sm: 110px;
   grid-template-areas: 'intro buy' 'details buy';
   grid-template-columns: minmax(0, 1fr) $buy-width;
   grid-template-rows: auto 1fr;
-  gap: $space-xl $space-lg;
+  gap: $space-lg;
 
   @include below($breakpoint-md) {
     grid-template-areas: 'intro' 'buy' 'details';
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    gap: $space-lg;
   }
 }
 
@@ -96,7 +99,7 @@ $cover-width-sm: 110px;
   grid-area: details;
   display: flex;
   flex-direction: column;
-  gap: $space-xl;
+  gap: $space-lg;
   min-width: 0;
 }
 

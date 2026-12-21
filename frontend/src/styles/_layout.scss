@@ -1,6 +1,7 @@
 // Layout tokens and helpers: content width, breakpoints, control sizes.
 
 $container-width: 1200px;
+$container-width-wide: 1600px; // the product page; its header stays at 1200px
 $container-padding: 20px;
 
 $header-height: 96px;
@@ -25,10 +26,11 @@ $breakpoint-lg: 1200px;
   }
 }
 
-// Centered content column: $container-width of content plus side padding.
+// Centered content column: $container-width of content plus side padding. A
+// page can set --container-width to widen every container inside it.
 @mixin container {
   width: 100%;
-  max-width: $container-width + 2 * $container-padding;
+  max-width: calc(var(--container-width, #{$container-width}) + #{2 * $container-padding});
   margin-inline: auto;
   padding-inline: $container-padding;
 }

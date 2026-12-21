@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { CartOffer } from '../../api/offers'
 import { setCartQuantity } from '../../cart/cartStore'
-import Icon from '../../components/ui/Icon'
+import Icon from '../ui/Icon'
 import { formatPrice } from '../../utils/money'
 import styles from './CartItem.module.scss'
 
@@ -10,15 +10,16 @@ type CartItemProps = {
   // How many the buyer asked for, and how many of those are in stock.
   wanted: number
   quantity: number
+  compact: boolean
   onRemove: () => void
 }
 
-function CartItem({ offer, wanted, quantity, onRemove }: CartItemProps) {
+function CartItem({ offer, wanted, quantity, compact, onRemove }: CartItemProps) {
   const { product, seller, stock } = offer
   const soldOut = stock === 0
 
   return (
-    <article className={styles.item}>
+    <article className={[styles.item, compact && styles.compact].filter(Boolean).join(' ')}>
       <img className={styles.cover} src={product.imageUrl} alt="" />
       <div className={styles.text}>
         <p className={styles.seller}>
