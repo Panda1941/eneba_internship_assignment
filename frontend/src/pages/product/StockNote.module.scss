@@ -1,0 +1,14 @@
+@use 'tokens' as *;
+
+.ok,
+.low {
+  @include text-caption;
+}
+
+.ok {
+  color: $color-success-light;
+}
+
+.low {
+  color: $color-primary;
+}

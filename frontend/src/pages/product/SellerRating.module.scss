@@ -1,0 +1,17 @@
+@use 'tokens' as *;
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-3xs;
+  color: $color-text-soft;
+  font-size: $font-size-xs;
+
+  svg {
+    color: $color-primary;
+  }
+
+  strong {
+    color: $color-text;
+  }
+}

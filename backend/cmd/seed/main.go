@@ -26,6 +26,8 @@ import (
 const (
 	buyerCount = 25
 	orderCount = 120
+
+	screenshotBase = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/"
 )
 
 func main() {
@@ -58,7 +60,7 @@ func run(reset bool) error {
 
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if reset {
-			if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, users, keys, offers, products, sellers RESTART IDENTITY`); err != nil {
+			if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, users, keys, offers, product_images, products, sellers RESTART IDENTITY`); err != nil {
 				return fmt.Errorf("truncate tables: %w", err)
 			}
 		} else {
@@ -169,6 +171,10 @@ func (s *seeder) insertCatalog(ctx context.Context, sellerIDs []int64) ([]produc
 				return nil, fmt.Errorf("insert product %s: %w", productSlug(g.slug, e), err)
 			}
 
+			if err := s.insertScreenshots(ctx, p.id, g.steamAppID); err != nil {
+				return nil, err
+			}
+
 			// About one product in five sells at full price or above, so not
 			// every product is a deal. The rest sell at 45% to 95% of it.
 			fullPrice := s.rng.IntN(5) == 0
@@ -193,6 +199,19 @@ func (s *seeder) insertCatalog(ctx context.Context, sellerIDs []int64) ([]produc
 		}
 	}
 	return products, nil
+}
+
+func (s *seeder) insertScreenshots(ctx context.Context, productID int64, steamAppID int) error {
+	for i, path := range screenshots[steamAppID] {
+		_, err := s.tx.Exec(ctx, `
+			INSERT INTO product_images (product_id, image_url, thumb_url, position)
+			VALUES ($1, $2, $3, $4)`,
+			productID, screenshotBase+path+".1920x1080.jpg", screenshotBase+path+".600x338.jpg", i+1)
+		if err != nil {
+			return fmt.Errorf("insert screenshot: %w", err)
+		}
+	}
+	return nil
 }
 
 // insertKeys gives each offer some stock. Roughly one offer in eight has

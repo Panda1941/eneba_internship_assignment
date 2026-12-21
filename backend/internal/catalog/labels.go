@@ -33,6 +33,7 @@ var regions = []option{
 	{"united_kingdom", "UNITED KINGDOM"},
 }
 
+func TypeLabel(value string) string     { return label(types, value) }
 func PlatformLabel(value string) string { return label(platforms, value) }
 func RegionLabel(value string) string   { return label(regions, value) }
 

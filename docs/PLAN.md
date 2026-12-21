@@ -28,9 +28,9 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [ ] Store
 - [x] Homepage (`GET /api/home` layout, one endpoint per block)
 - [ ] Search
-- [ ] Product page
+- [x] Product page
 - [ ] Authentication
-- [ ] Checkout
+- [ ] Checkout (cart page done, payment and orders not started)
 - [ ] Eneba styling (design tokens done)
 - [ ] Deployment on Railway
 
@@ -48,6 +48,7 @@ users        id, email (unique, case-insensitive), password_hash
 orders       id, user_id, status (pending/paid/cancelled), total_cents, stripe_session_id,
              expires_at, paid_at
 order_items  id, order_id, offer_id, price_cents (price at purchase), key_id (unique)
+product_images  id, product_id, image_url, thumb_url, position  (unique product + position)
 banners      id, title, image_url, image_narrow_url, link_url, position, active
 ```
 
@@ -79,6 +80,14 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 | New releases | `GET /api/home/new-releases` | Released products (`release_date <= today`), newest first. |
 
 Product rails return 10 products, each with the catalog price (cheapest in-stock offer) and `msrpCents`. Queries live in `backend/internal/catalog`. Each rail block in the layout also carries a `linkUrl` for its "Show all" button: `/store?sort=best-selling`, `/store?sort=discount` and `/store?sort=newest`. The store page has to support those three sort values.
+
+## Product and cart API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/products/{slug}` | Details, screenshots, activation guide and in-stock offers, cheapest first. 404 for an unknown slug. |
+| `GET /api/products/{slug}/related` | Up to 10 listed products that share a genre. |
+| `GET /api/offers?ids=1,2` | Current price, stock and product of the given offers, for the cart. Unknown ids are left out, sold-out offers have stock 0. |
 
 ## Open questions
 
@@ -119,3 +128,13 @@ Product rails return 10 products, each with the catalog price (cheapest in-stock
 | 2026-12-20 | Rails list editions as separate cards, so one game can appear twice (Elden Ring Steam GLOBAL and EUROPE). | Matches the data model, where each platform and region is its own product, as on Eneba. Grouping by game needs a game id we don't have. |
 | 2026-12-21 | Product rails are one horizontal row of fixed-width cards (200px, 150px on phones) with hover arrows and a "Show all" button, not a wrapping grid. | Matches eneba.com, where the cut-off last card shows the row scrolls. |
 | 2026-12-21 | The footer follows Eneba's layout but links only to this app's pages and the repo. It has no newsletter form, social icons or review badges, and its legal line says the site is a demo not affiliated with Eneba. | Those parts would be fake: there is no newsletter backend or social account, and copying Eneba's Trustpilot score or company address would misrepresent the project. |
+| 2026-12-21 | The product page shows only offers with stock, cheapest first, and re-sorts by seller rating in the browser. The buy box is the cheapest offer. | A product has at most a handful of offers, so one response covers the page. A sold-out product keeps its page (with "Out of stock") so old links don't break. |
+| 2026-12-21 | Screenshots get a `product_images` table, seeded from Steam's `appdetails` API as URLs. Editions of one game repeat the same rows. | A gallery needs an order and a variable count. Sharing rows between editions needs a game id we don't have. |
+| 2026-12-21 | Activation steps, region notes and the DLC notice live in Go (`catalog/activation.go`), not in the database. | They depend only on platform, region and type, like the display labels. |
+| 2026-12-21 | "You might also like" ranks by shared genres, then same platform. | Eneba's "players also viewed" needs view tracking. Other editions of a game share all its genres, so region and platform alternatives come out near the top. |
+| 2026-12-21 | The cart in `localStorage` holds only offer ids and quantities. `/cart` reads price and stock from `GET /api/offers?ids=`. | A stored price would go stale. Quantity is capped at the seller's stock and sold-out lines are left out of the total. |
+| 2026-12-21 | `react-router` in data mode for client-side routing. | Several pages now exist, and this mode has scroll restoration built in. Consequence: the static host has to serve `index.html` for unknown paths. |
+| 2026-12-21 | The product page is 1600px wide (1220px column, 350px buy box) while the header and other pages stay at 1200px. A page sets `--container-width` to widen everything inside it. | Measured from eneba.com, which does the same. |
+| 2026-12-21 | The header's cart button opens a popover with the cart and a "View cart" button. It has no "Checkout now" button until checkout exists. | Matches eneba.com. |
+| 2026-12-22 | Icons are plain white line icons in eneba.com's style, the site's own set in `Icon.tsx`. No colored tiles or tints: tried and rejected. The one exception is Steam's own blue badge among the product page facts, as on eneba.com. Platform logos in `PlatformLogo.tsx` are copied from Simple Icons (CC0) instead of adding the package. | Matches eneba.com, and only eight logos are needed. Newer Simple Icons releases dropped Xbox and Nintendo Switch. |
+| 2026-12-21 | Left out of the product and cart pages: reviews, cashback, wishlist counts, Trustpilot, payment logos, discount codes, donations. | Nothing backs them, so they would be fake. |

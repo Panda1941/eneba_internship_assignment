@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { getProducts } from '../../../api/home'
-import ProductCard from '../../../components/product/ProductCard'
-import ProductCardPlaceholder from '../../../components/product/ProductCardPlaceholder'
-import BlockError from '../../../components/ui/BlockError'
-import Icon from '../../../components/ui/Icon'
-import Skeleton from '../../../components/ui/Skeleton'
-import { useRequest } from '../../../hooks/useRequest'
-import styles from './ProductRailBlock.module.scss'
+import { Link } from 'react-router'
+import { getProducts } from '../../api/products'
+import ProductCard from './ProductCard'
+import ProductCardPlaceholder from './ProductCardPlaceholder'
+import BlockError from '../ui/BlockError'
+import Icon from '../ui/Icon'
+import Skeleton from '../ui/Skeleton'
+import { useRequest } from '../../hooks/useRequest'
+import styles from './ProductRail.module.scss'
 
 const PLACEHOLDER_COUNT = 6
 
-type ProductRailBlockProps = {
+type ProductRailProps = {
   title: string
   source: string
   linkUrl?: string
@@ -20,7 +21,7 @@ type ProductRailBlockProps = {
 
 // A titled row of product cards (best sellers, deals and the like) that
 // scrolls sideways, as on eneba.com.
-function ProductRailBlock({ title, source, linkUrl, shaded = false }: ProductRailBlockProps) {
+function ProductRail({ title, source, linkUrl, shaded = false }: ProductRailProps) {
   const { state, retry } = useRequest((signal) => getProducts(source, signal), source)
   const titleId = useId()
 
@@ -44,9 +45,9 @@ function ProductRailBlock({ title, source, linkUrl, shaded = false }: ProductRai
         ))}
       </RailTrack>
       {linkUrl && (
-        <a className={styles.showAll} href={linkUrl}>
+        <Link className={styles.showAll} to={linkUrl}>
           Show all
-        </a>
+        </Link>
       )}
     </RailBand>
   )
@@ -166,4 +167,4 @@ export function ProductRailSkeleton({ title, shaded = false }: { title?: string;
   )
 }
 
-export default ProductRailBlock
+export default ProductRail

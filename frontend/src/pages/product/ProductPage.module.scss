@@ -1,0 +1,154 @@
+@use 'tokens' as *;
+
+$buy-width: 350px;
+$cover-width: 224px;
+$cover-width-sm: 110px;
+
+.wide {
+  --container-width: #{$container-width-wide};
+}
+
+.page {
+  @include container;
+  padding-block: $space-md $space-3xl;
+}
+
+.breadcrumbs {
+  margin-bottom: $space-md;
+  color: $color-text-soft;
+  font-size: $font-size-sm;
+
+  ol,
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2xs;
+    min-width: 0;
+  }
+
+  li {
+    flex-shrink: 0;
+
+    // The product name gives way first on narrow screens.
+    &:last-child {
+      flex-shrink: 1;
+    }
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a {
+    @include can-hover {
+      &:hover {
+        color: $color-text;
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// On wide screens the buy box is its own column and stays in view. On narrow
+// ones it sits between the summary and the details, so the price comes early.
+.columns {
+  display: grid;
+  grid-template-areas: 'intro buy' 'details buy';
+  grid-template-columns: minmax(0, 1fr) $buy-width;
+  grid-template-rows: auto 1fr;
+  gap: $space-lg;
+
+  @include below($breakpoint-md) {
+    grid-template-areas: 'intro' 'buy' 'details';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+}
+
+.intro {
+  grid-area: intro;
+  display: grid;
+  grid-template-columns: $cover-width minmax(0, 1fr);
+  gap: $space-lg;
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: $cover-width-sm minmax(0, 1fr);
+    gap: $space-sm;
+  }
+}
+
+.buy {
+  grid-area: buy;
+  align-self: start;
+  position: sticky;
+  top: $header-height + $nav-height + $space-md;
+
+  @include below($breakpoint-md) {
+    position: static;
+  }
+}
+
+.details {
+  grid-area: details;
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+  min-width: 0;
+}
+
+.cover {
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: $color-bg-deep;
+}
+
+// The name lines up with the top of the cover and the facts with its bottom. On
+// phones the facts need the full width, so the summary's children join the intro
+// grid themselves.
+.summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $space-lg;
+  padding-bottom: $space-md;
+
+  @include below($breakpoint-sm) {
+    display: contents;
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.name {
+  @include text-heading($font-size-h2);
+  overflow-wrap: break-word;
+}
+
+.notice {
+  display: flex;
+  gap: $space-sm;
+  padding: $space-md;
+  border: 2px solid $color-primary;
+  background: $color-bg-surface;
+  font-size: $font-size-sm;
+
+  svg {
+    flex-shrink: 0;
+    color: $color-primary;
+  }
+
+  strong {
+    display: block;
+    color: $color-primary;
+  }
+}

@@ -1,0 +1,155 @@
+@use 'tokens' as *;
+
+$thumb-width: 176px;
+$thumb-width-sm: 140px;
+$arrow-width: 70px;
+$arrow-height: 110px;
+$arrow-width-sm: 40px;
+$arrow-height-sm: 60px;
+$picture-height: 80dvh;
+$picture-ratio: 1.7778; // 16 / 9
+$color-arrow: rgba(255, 255, 255, 0.4);
+$color-arrow-hover: rgba(255, 255, 255, 0.6);
+
+.thumbs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: $thumb-width;
+  gap: $space-xs;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: $color-text-muted transparent;
+
+  @include below($breakpoint-sm) {
+    grid-auto-columns: $thumb-width-sm;
+  }
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: $color-bg-deep;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    @include transition(opacity);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @include can-hover {
+    &:hover img {
+      opacity: 0.8;
+    }
+  }
+}
+
+// Covers the whole window: the picture in the middle, the controls at the edges.
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $color-text;
+
+  &[open] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: $space-xs;
+  }
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  // Leaves room for the arrows beside the picture; on phones they overlap it.
+  img {
+    width: min(100vw - #{2 * ($arrow-width + $space-md)}, #{$picture-height} * #{$picture-ratio});
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+
+    @include below($breakpoint-md) {
+      width: 100vw;
+    }
+  }
+}
+
+// The page behind stays put while a picture is open.
+body:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.control {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  @include transition(background-color, color);
+}
+
+.close {
+  top: $space-2xs;
+  right: $space-2xs;
+  width: $control-height;
+  height: $control-height;
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.prev,
+.next {
+  top: 50%;
+  width: $arrow-width;
+  height: $arrow-height;
+  background: $color-arrow;
+  transform: translateY(-50%);
+
+  @include can-hover {
+    &:hover {
+      background: $color-arrow-hover;
+    }
+  }
+
+  @include below($breakpoint-md) {
+    width: $arrow-width-sm;
+    height: $arrow-height-sm;
+  }
+}
+
+.prev {
+  left: $space-xs;
+
+  @include below($breakpoint-md) {
+    left: 0;
+  }
+}
+
+.next {
+  right: $space-xs;
+
+  @include below($breakpoint-md) {
+    right: 0;
+  }
+}
+
+.position {
+  color: $color-text-light;
+  font-variant-numeric: tabular-nums;
+  @include text-label;
+}

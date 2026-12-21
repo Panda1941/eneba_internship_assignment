@@ -26,5 +26,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/home/best-sellers", s.handleBestSellers)
 	mux.HandleFunc("GET /api/home/deals", s.handleDeals)
 	mux.HandleFunc("GET /api/home/new-releases", s.handleNewReleases)
+
+	mux.HandleFunc("GET /api/products/{slug}", s.handleProduct)
+	mux.HandleFunc("GET /api/products/{slug}/related", s.handleRelatedProducts)
+	mux.HandleFunc("GET /api/offers", s.handleOffers)
 	return withCORS(s.corsOrigins, mux)
 }

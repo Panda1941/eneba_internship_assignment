@@ -1,4 +1,6 @@
+import { Link } from 'react-router'
 import logoUrl from '../../assets/eneba-logo.svg'
+import CartPopover from '../cart/CartPopover'
 import Icon from '../ui/Icon'
 import Skeleton from '../ui/Skeleton'
 import styles from './SiteHeader.module.scss'
@@ -10,9 +12,9 @@ function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.top}>
-        <a href="/" className={styles.logo}>
+        <Link to="/" className={styles.logo}>
           <img src={logoUrl} alt="Eneba home" />
-        </a>
+        </Link>
 
         <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>
           <Icon name="search" />
@@ -24,15 +26,13 @@ function SiteHeader() {
 
         <div className={styles.actions}>
           <button type="button" className={styles.iconButton} aria-label="Wishlist">
-            <Icon name="heart" />
+            <Icon name="heart" size={26} />
           </button>
-          <button type="button" className={styles.iconButton} aria-label="Cart">
-            <Icon name="cart" />
-          </button>
-          <a href="/login" className={styles.account} aria-label="Log in or register">
-            <Icon name="user" />
+          <CartPopover />
+          <Link to="/login" className={styles.account} aria-label="Log in or register">
+            <Icon name="user" size={26} />
             <span>Log in | Register</span>
-          </a>
+          </Link>
         </div>
       </div>
 

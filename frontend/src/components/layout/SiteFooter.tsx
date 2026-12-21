@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import styles from './SiteFooter.module.scss'
 
 const REPO_URL = 'https://github.com/Panda1941/eneba_internship_assignment'
@@ -47,12 +48,13 @@ function SiteFooter() {
               <ul className={styles.links}>
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <a
-                      href={link.href}
-                      {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    >
-                      {link.label}
-                    </a>
+                    {link.external ? (
+                      <a href={link.href} target="_blank" rel="noreferrer">
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link to={link.href}>{link.label}</Link>
+                    )}
                   </li>
                 ))}
               </ul>

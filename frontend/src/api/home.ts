@@ -22,20 +22,6 @@ export type Category = {
   productCount: number
 }
 
-export type ProductSummary = {
-  id: number
-  slug: string
-  name: string
-  imageUrl: string
-  platform: string
-  platformLabel: string
-  region: string
-  regionLabel: string
-  type: string
-  priceCents: number
-  msrpCents: number | null
-}
-
 export async function getHomeLayout(signal?: AbortSignal): Promise<HomeBlock[]> {
   return (await getJson<{ blocks: HomeBlock[] }>('/api/home', signal)).blocks
 }
@@ -46,8 +32,4 @@ export async function getBanners(source: string, signal?: AbortSignal): Promise<
 
 export async function getCategories(source: string, signal?: AbortSignal): Promise<Category[]> {
   return (await getJson<{ categories: Category[] }>(source, signal)).categories
-}
-
-export async function getProducts(source: string, signal?: AbortSignal): Promise<ProductSummary[]> {
-  return (await getJson<{ products: ProductSummary[] }>(source, signal)).products
 }

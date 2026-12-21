@@ -1,0 +1,44 @@
+@use 'tokens' as *;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2xs;
+  height: $control-height;
+  padding-inline: $space-sm;
+  border: 1px solid transparent;
+  border-radius: $radius-none;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-none;
+  white-space: nowrap;
+  @include transition(background-color, border-color, color);
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.primary {
+  background: $color-primary;
+  color: $color-text-on-primary;
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      background: $color-accent;
+    }
+  }
+}
+
+.outline {
+  border-color: $color-text;
+  background: none;
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      background: $color-bg-raised;
+    }
+  }
+}

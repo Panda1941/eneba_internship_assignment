@@ -1,11 +1,11 @@
 @use 'tokens' as *;
 
 $item-width: 90px;
-$icon-size: 32px;
+$icon-height: 38px;
 
 .wrapper {
   @include container;
-  margin-block: $space-xl;
+  margin-top: $space-xl;
   display: flex;
   align-items: center;
   gap: $space-xs;
@@ -29,7 +29,14 @@ $icon-size: 32px;
   flex-shrink: 0;
   width: $item-width;
   padding-block: $space-xs;
-  font-size: $font-size-xs;
+  @include text-label;
+  font-weight: $font-weight-bold;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  height: $icon-height;
 }
 
 .arrow {
@@ -49,21 +56,13 @@ $icon-size: 32px;
 }
 
 a.item {
-  color: $color-text-soft;
+  color: $color-text;
   text-align: center;
   @include transition(color);
 
   @include can-hover {
     &:hover {
-      color: $color-text;
+      color: $color-primary;
     }
   }
-}
-
-.icon {
-  display: grid;
-  place-items: center;
-  width: $icon-size;
-  height: $icon-size;
-  color: $color-text;
 }

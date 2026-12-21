@@ -1,5 +1,7 @@
-import type { ProductSummary } from '../../api/home'
+import { Link } from 'react-router'
+import type { ProductSummary } from '../../api/products'
 import { discountPercent, formatPrice } from '../../utils/money'
+import PlatformLogo from '../ui/PlatformLogo'
 import styles from './ProductCard.module.scss'
 
 type ProductCardProps = {
@@ -13,10 +15,13 @@ function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className={styles.card}>
-      <a className={styles.link} href={`/products/${product.slug}`}>
+      <Link className={styles.link} to={`/products/${product.slug}`}>
         <div className={styles.cover}>
           <img className={styles.coverImage} src={product.imageUrl} alt="" loading="lazy" />
-          <span className={`${styles.badge} ${styles.platform}`}>{product.platformLabel}</span>
+          <span className={`${styles.badge} ${styles.platform}`}>
+            <PlatformLogo platform={product.platform} size={16} />
+            {product.platformLabel}
+          </span>
         </div>
         <div className={styles.body}>
           <h3 className={styles.name}>{product.name}</h3>
@@ -34,7 +39,7 @@ function ProductCard({ product }: ProductCardProps) {
             <span className={styles.amount}>{formatPrice(product.priceCents)}</span>
           </div>
         </div>
-      </a>
+      </Link>
     </article>
   )
 }

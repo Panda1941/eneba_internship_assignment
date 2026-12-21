@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  padding: $space-md;
+  background: $color-bg-raised;
+  box-shadow: $shadow-card;
+}
+
+.label {
+  color: $color-primary;
+  @include text-caption;
+  font-weight: $font-weight-bold;
+}
+
+.seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2xs $space-xs;
+  font-size: $font-size-sm;
+}
+
+.soldOut {
+  color: $color-text-light;
+  font-size: $font-size-sm;
+}
+
+.actions {
+  display: flex;
+  gap: $space-xs;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+.more {
+  margin: $space-2xs (-$space-md) (-$space-md);
+  padding: $space-sm $space-md;
+  border-top: 1px solid $color-border;
+  color: $color-primary;
+  font-size: $font-size-sm;
+  text-align: center;
+
+  @include can-hover {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

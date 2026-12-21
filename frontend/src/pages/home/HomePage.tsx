@@ -1,9 +1,10 @@
 import { getHomeLayout, type HomeBlock } from '../../api/home'
+import ProductRail, { ProductRailSkeleton } from '../../components/product/ProductRail'
 import BlockError from '../../components/ui/BlockError'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useRequest } from '../../hooks/useRequest'
 import BannerBlock, { BannerSkeleton } from './blocks/BannerBlock'
 import CategoriesBlock, { CategoriesSkeleton } from './blocks/CategoriesBlock'
-import ProductRailBlock, { ProductRailSkeleton } from './blocks/ProductRailBlock'
 import styles from './HomePage.module.scss'
 
 // The homepage renders the blocks GET /api/home lists, in its order. Each
@@ -18,7 +19,7 @@ function renderBlock(block: HomeBlock, railIndex: number) {
       return <CategoriesBlock key={block.id} source={block.source} />
     case 'product-rail':
       return (
-        <ProductRailBlock
+        <ProductRail
           key={block.id}
           title={block.title}
           source={block.source}
@@ -38,6 +39,7 @@ function renderBlocks(blocks: HomeBlock[]) {
 }
 
 function HomePage() {
+  useDocumentTitle()
   const { state, retry } = useRequest(getHomeLayout, 'home')
 
   return (
