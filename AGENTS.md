@@ -55,7 +55,7 @@ The frontend reads `VITE_API_URL` at build time. Leave it empty locally, where t
 
 ## Architecture
 
-- **Backend layout:** `cmd/api` is the entry point. `internal/config` reads env vars, `internal/database` holds the pool and migrations, `internal/httpapi` holds the routes and handlers.
+- **Backend layout:** `cmd/api` is the entry point. `internal/config` reads env vars, `internal/database` holds the pool and migrations, `internal/httpapi` holds the routes and handlers, `internal/catalog` the product queries, `internal/auth` accounts and sessions.
 - **Migrations** are SQL files in `backend/internal/database/migrations/`, named `NNNNN_description.sql` with `-- +goose Up` and `-- +goose Down` sections. They are embedded in the binary and run on startup. Never edit a migration that has reached `main`; add a new one.
 - **All API routes** live under `/api`.
 - **The frontend displays what the API returns.** The brief requires that homepage blocks get their content from the backend, so don't hardcode product data, banners or lists in the frontend.
