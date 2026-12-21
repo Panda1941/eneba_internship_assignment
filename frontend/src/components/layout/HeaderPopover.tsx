@@ -1,20 +1,20 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import Icon from '../ui/Icon'
 import styles from './HeaderPopover.module.scss'
 
-// The popover's width, how far its right edge sits past the middle of the button, and
+// The popover's default width, how far its right edge sits past the middle of the button, and
 // the least space it keeps to the window's edge.
-const MAX_WIDTH = 360
+const DEFAULT_WIDTH = 360
 const EDGE_OFFSET = 32
 const MIN_MARGIN = 20
 
 type Position = CSSProperties & Record<'--top' | '--right' | '--width' | '--arrow-right', string>
 
-function positionUnder(button: HTMLElement): Position {
+function positionUnder(button: HTMLElement, maxWidth: number): Position {
   const box = button.getBoundingClientRect()
   const pageWidth = document.documentElement.clientWidth
   const centerFromRight = pageWidth - (box.left + box.width / 2)
-  const width = Math.min(MAX_WIDTH, pageWidth - 2 * MIN_MARGIN)
+  const width = Math.min(maxWidth, pageWidth - 2 * MIN_MARGIN)
   // Lined up with the icon, but never past either side of the window.
   const right = Math.max(MIN_MARGIN, Math.min(centerFromRight - EDGE_OFFSET, pageWidth - MIN_MARGIN - width))
   return {
@@ -29,6 +29,10 @@ type HeaderPopoverProps = {
   // Accessible name of the button.
   label: string
   title: string
+  // Leaves out the title and close button. The title still names the dialog for
+  // screen readers; Escape and the backdrop still close it.
+  hideHeader?: boolean
+  width?: number
   // What the button shows.
   trigger: ReactNode
   // Mounted only while open, so its data loads when it is needed.
@@ -37,16 +41,16 @@ type HeaderPopoverProps = {
 
 // A header button that opens a panel below it, as on eneba.com. A modal dialog
 // handles Escape, focus and the backdrop.
-function HeaderPopover({ label, title, trigger, children }: HeaderPopoverProps) {
+function HeaderPopover({ label, title, hideHeader, width = DEFAULT_WIDTH, trigger, children }: HeaderPopoverProps) {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   // null while closed.
   const [position, setPosition] = useState<Position | null>(null)
   const open = position !== null
 
-  function place() {
-    if (buttonRef.current) setPosition(positionUnder(buttonRef.current))
-  }
+  const place = useCallback(() => {
+    if (buttonRef.current) setPosition(positionUnder(buttonRef.current, width))
+  }, [width])
 
   useEffect(() => {
     if (!open) return
@@ -57,7 +61,7 @@ function HeaderPopover({ label, title, trigger, children }: HeaderPopoverProps) 
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place)
     }
-  }, [open])
+  }, [open, place])
 
   return (
     <>
@@ -89,17 +93,19 @@ function HeaderPopover({ label, title, trigger, children }: HeaderPopoverProps) 
       >
         {open && (
           <div className={styles.panel}>
-            <div className={styles.header}>
-              <h2 className={styles.title}>{title}</h2>
-              <button
-                type="button"
-                className={styles.close}
-                aria-label="Close"
-                onClick={() => dialogRef.current?.close()}
-              >
-                <Icon name="close" size={20} />
-              </button>
-            </div>
+            {!hideHeader && (
+              <div className={styles.header}>
+                <h2 className={styles.title}>{title}</h2>
+                <button
+                  type="button"
+                  className={styles.close}
+                  aria-label="Close"
+                  onClick={() => dialogRef.current?.close()}
+                >
+                  <Icon name="close" size={20} />
+                </button>
+              </div>
+            )}
             {children}
           </div>
         )}
