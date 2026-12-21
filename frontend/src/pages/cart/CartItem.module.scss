@@ -1,0 +1,110 @@
+@use 'tokens' as *;
+
+$cover-width: 90px;
+$cover-width-sm: 70px;
+$step-size: 32px;
+
+.item {
+  display: grid;
+  grid-template-areas: 'cover text remove' 'cover amounts amounts';
+  grid-template-columns: $cover-width minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  gap: $space-xs $space-md;
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: $cover-width-sm minmax(0, 1fr) auto;
+    column-gap: $space-sm;
+  }
+}
+
+.cover {
+  grid-area: cover;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: $color-bg-deep;
+}
+
+.text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2xs;
+}
+
+.seller {
+  color: $color-text-light;
+  @include text-caption;
+}
+
+.name {
+  @include text-label;
+  font-weight: $font-weight-bold;
+
+  a {
+    @include can-hover {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.warning {
+  color: $color-primary;
+  @include text-caption;
+}
+
+.remove,
+.quantity button {
+  display: grid;
+  place-items: center;
+  width: $step-size;
+  height: $step-size;
+  padding: 0;
+  border: none;
+  background: none;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      color: $color-primary;
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.remove {
+  grid-area: remove;
+  color: $color-text-soft;
+}
+
+.amounts {
+  grid-area: amounts;
+  display: flex;
+  align-items: center;
+  align-self: end;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+  margin-left: -$space-xs;
+
+  span {
+    min-width: $space-lg;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+}

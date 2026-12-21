@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { getBanners, type Banner } from '../../../api/home'
 import BlockError from '../../../components/ui/BlockError'
 import Skeleton from '../../../components/ui/Skeleton'
@@ -68,9 +69,9 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
             aria-label={`${index + 1} of ${banners.length}`}
           >
             {isActive ? (
-              <a
+              <Link
                 className={styles.link}
-                href={banner.linkUrl}
+                to={banner.linkUrl}
                 ref={(link) => {
                   if (link && focusActiveLink.current) {
                     focusActiveLink.current = false
@@ -83,7 +84,7 @@ function BannerCarousel({ banners }: { banners: Banner[] }) {
                   <span className={styles.title}>{banner.title}</span>
                   <span className={styles.cta}>Shop now</span>
                 </span>
-              </a>
+              </Link>
             ) : (
               <button type="button" className={styles.link} onClick={() => pick(index)}>
                 <img className={styles.image} src={banner.imageNarrowUrl} alt="" />

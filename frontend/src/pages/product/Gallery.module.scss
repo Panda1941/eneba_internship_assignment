@@ -1,0 +1,107 @@
+@use 'tokens' as *;
+
+$thumb-min-width: 120px;
+$viewer-width: min(92vw, 1280px, 145vh);
+
+.thumbs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax($thumb-min-width, 1fr);
+  gap: $space-xs;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: $color-text-muted transparent;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: $color-bg-deep;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    @include transition(opacity);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @include can-hover {
+    &:hover img {
+      opacity: 0.8;
+    }
+  }
+}
+
+.viewer {
+  width: $viewer-width;
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  border: none;
+  background: $color-bg-deep;
+  color: $color-text;
+
+  &::backdrop {
+    background: rgba($color-bg-deep, 0.9);
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+}
+
+.control {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: $control-height;
+  height: $control-height;
+  padding: 0;
+  border: none;
+  border-radius: $radius-xs;
+  background: $color-bg-overlay;
+  @include transition(background-color);
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-deep;
+    }
+  }
+}
+
+.close {
+  top: 0;
+  right: 0;
+}
+
+.prev,
+.next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.prev {
+  left: 0;
+}
+
+.next {
+  right: 0;
+}
+
+.position {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: $space-2xs $space-xs;
+  background: $color-bg-overlay;
+  font-variant-numeric: tabular-nums;
+  @include text-caption;
+}

@@ -2,7 +2,7 @@
 
 // Shared by ProductCard and ProductCardPlaceholder, so both keep the same box.
 // A parent can set --card-bg and --card-border, so cards stay distinct on a
-// darker section (see ProductRailBlock's shaded band).
+// darker section (see ProductRail's shaded band).
 
 .card {
   display: flex;

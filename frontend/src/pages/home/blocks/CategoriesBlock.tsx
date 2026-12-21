@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { getCategories, type Category } from '../../../api/home'
 import BlockError from '../../../components/ui/BlockError'
 import Icon, { type IconName } from '../../../components/ui/Icon'
@@ -43,12 +44,12 @@ function CategoriesBlock({ source }: CategoriesBlockProps) {
     <CategoriesRow>
       {state.data.map((category) => (
         <li key={`${category.kind}:${category.value}`}>
-          <a className={styles.item} href={`/store?${category.kind}=${encodeURIComponent(category.value)}`}>
+          <Link className={styles.item} to={`/store?${category.kind}=${encodeURIComponent(category.value)}`}>
             <span className={styles.icon}>
               <Icon name={categoryIcon(category)} />
             </span>
             {category.label}
-          </a>
+          </Link>
         </li>
       ))}
     </CategoriesRow>

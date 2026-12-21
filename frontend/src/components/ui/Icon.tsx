@@ -12,6 +12,16 @@ export type IconName =
   | 'refresh'
   | 'monitor'
   | 'tv'
+  | 'star'
+  | 'check'
+  | 'trash'
+  | 'plus'
+  | 'minus'
+  | 'globe'
+  | 'key'
+  | 'bolt'
+  | 'info'
+  | 'close'
 
 const paths: Record<IconName, string> = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4',
@@ -27,21 +37,33 @@ const paths: Record<IconName, string> = {
   refresh: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M19 3v4h-4M5 21v-4h4',
   monitor: 'M3 4h18v12H3zm5 16h8m-4-4v4',
   tv: 'M3 7h18v13H3zm5-4 4 4 4-4',
+  star: 'm12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8L12 3.5Z',
+  check: 'm5 12.5 4.5 4.5L19 7',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18',
+  key: 'M15.5 4a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM12.3 11.7 4 20m3-3 2.5 2.5',
+  bolt: 'M13 3 5 14h6l-1 7 8-11h-6l1-7Z',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8.5h.01',
+  close: 'm6 6 12 12M18 6 6 18',
 }
 
 type IconProps = {
   name: IconName
   size?: number
+  // Fill the shape instead of outlining it only.
+  filled?: boolean
 }
 
-function Icon({ name, size = 24 }: IconProps) {
+function Icon({ name, size = 24, filled = false }: IconProps) {
   return (
     <svg
       aria-hidden="true"
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth={1.8}
       strokeLinecap="round"

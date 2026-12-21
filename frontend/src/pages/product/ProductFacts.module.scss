@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+
+$fact-min-width: 210px;
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($fact-min-width, 1fr));
+  gap: $space-md;
+}
+
+.fact {
+  display: flex;
+  gap: $space-sm;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.title {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+}
+
+.text {
+  margin-top: $space-3xs;
+  color: $color-text-soft;
+  font-size: $font-size-sm;
+}
+
+.good svg {
+  color: $color-success;
+}
+
+.warn {
+  svg,
+  .title {
+    color: $color-sale-light;
+  }
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: $color-primary;
+
+  @include can-hover {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
