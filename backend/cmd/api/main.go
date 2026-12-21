@@ -42,7 +42,6 @@ func run() error {
 		Addr:              ":" + cfg.Port,
 		Handler:           httpapi.NewServer(pool, cfg.CORSOrigins).Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
 	}
 
 	serverErr := make(chan error, 1)

@@ -4,15 +4,22 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/Panda1941/eneba_internship_assignment/backend/internal/auth"
 )
 
-// maxCredentialsBytes is far above any valid email and password.
-const maxCredentialsBytes = 4 << 10
+const (
+	// maxCredentialsBytes is far above any valid email and password.
+	maxCredentialsBytes = 4 << 10
+	// credentialsTimeout stops a client from holding a connection open by
+	// sending its request body very slowly.
+	credentialsTimeout = 10 * time.Second
+)
 
 type credentials struct {
 	Email    string `json:"email"`
@@ -108,8 +115,21 @@ func bearerToken(r *http.Request) string {
 }
 
 func readCredentials(w http.ResponseWriter, r *http.Request) (credentials, bool) {
+	conn := http.NewResponseController(w)
+	if err := conn.SetReadDeadline(time.Now().Add(credentialsTimeout)); err != nil {
+		slog.Error("set read deadline", "error", err)
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxCredentialsBytes))
+	if err == nil {
+		// Only once the whole body is in: left running, the deadline would cancel
+		// a slow request, and cleared early, the server would wait for the rest.
+		err = conn.SetReadDeadline(time.Time{})
+	}
 	var input credentials
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCredentialsBytes)).Decode(&input); err != nil {
+	if err == nil {
+		err = json.Unmarshal(body, &input)
+	}
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "Send a JSON object with email and password.")
 		return credentials{}, false
 	}
