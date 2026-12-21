@@ -97,26 +97,6 @@ $nav-highlight-height: 36px;
   }
 }
 
-.account {
-  display: flex;
-  align-items: center;
-  gap: $space-2xs;
-  @include text-label;
-  @include transition(color);
-
-  @include can-hover {
-    &:hover {
-      color: $color-primary;
-    }
-  }
-
-  @include below($breakpoint-sm) {
-    span {
-      display: none;
-    }
-  }
-}
-
 .nav {
   background: $color-bg-surface;
 }

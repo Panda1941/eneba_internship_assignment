@@ -29,7 +29,7 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [x] Homepage (`GET /api/home` layout, one endpoint per block)
 - [ ] Search
 - [x] Product page
-- [ ] Authentication
+- [x] Authentication (email and password)
 - [ ] Checkout (cart page done, payment and orders not started)
 - [ ] Eneba styling (design tokens done)
 - [ ] Deployment on Railway
@@ -45,6 +45,7 @@ products     id, slug, name, description, image_url, platform, region, type, rel
 offers       id, product_id, seller_id, price_cents                  (unique product + seller)
 keys         id, offer_id, code, status (available/reserved/sold)
 users        id, email (unique, case-insensitive), password_hash
+sessions     token_hash, user_id, expires_at                         (one row per signed-in browser)
 orders       id, user_id, status (pending/paid/cancelled), total_cents, stripe_session_id,
              expires_at, paid_at
 order_items  id, order_id, offer_id, price_cents (price at purchase), key_id (unique)
@@ -89,9 +90,19 @@ Product rails return 10 products, each with the catalog price (cheapest in-stock
 | `GET /api/products/{slug}/related` | Up to 10 listed products that share a genre. |
 | `GET /api/offers?ids=1,2` | Current price, stock and product of the given offers, for the cart. Unknown ids are left out, sold-out offers have stock 0. |
 
-## Open questions
+## Auth API
 
-- Auth: JWT is the lean (see the decision on two services, which rules out cookies). The likely token store is `localStorage` with an expiry of about a day. Malicious script on the page could read it; we accept that as a known limitation.
+| Endpoint | Does |
+|---|---|
+| `POST /api/auth/register` | Creates an account and signs in. 400 or 409 with a `field` when the email or password is refused. |
+| `POST /api/auth/login` | Signs in. 401 with the same message for an unknown email and a wrong password. |
+| `GET /api/auth/me` | The signed-in user, or 401. |
+| `POST /api/auth/logout` | Deletes the session. |
+
+- Signing in returns a random token. The frontend keeps it in `localStorage` (`src/auth/authStore.ts`) and sends it as `Authorization: Bearer …`.
+- An endpoint for signed-in users only is wrapped in `requireUser` (`internal/httpapi/auth.go`), which passes the user to the handler. Checkout and order history will use it.
+- A link to `/login` or `/register` can pass `state={{ from: path }}` to bring the user back there after signing in.
+- **Known limitations:** malicious script on the page could read the token. There is no email verification or password reset (no email service), and no limit on sign-in attempts.
 
 ## Decisions
 
@@ -138,3 +149,8 @@ Product rails return 10 products, each with the catalog price (cheapest in-stock
 | 2026-12-21 | The header's cart button opens a popover with the cart and a "View cart" button. It has no "Checkout now" button until checkout exists. | Matches eneba.com. |
 | 2026-12-22 | Icons are plain white line icons in eneba.com's style, the site's own set in `Icon.tsx`. No colored tiles or tints: tried and rejected. The one exception is Steam's own blue badge among the product page facts, as on eneba.com. Platform logos in `PlatformLogo.tsx` are copied from Simple Icons (CC0) instead of adding the package. | Matches eneba.com, and only eight logos are needed. Newer Simple Icons releases dropped Xbox and Nintendo Switch. |
 | 2026-12-21 | Left out of the product and cart pages: reviews, cashback, wishlist counts, Trustpilot, payment logos, discount codes, donations. | Nothing backs them, so they would be fake. |
+| 2026-12-22 | Sign-in with email and password, not Eneba's emailed link. No social logins. | Sending email to strangers needs a provider and a domain, and a reviewer whose email lands in spam couldn't get in. The other sign-in buttons would be dead; Google can be added later. |
+| 2026-12-22 | Random session tokens in a `sessions` table instead of the JWT we first leaned towards. Sessions last 7 days. | Small scale and simplicity: one API and one database, so a lookup is cheap. Signing out really ends the session, and there is no signing secret to leak. Only the token's SHA-256 hash is stored. |
+| 2026-12-22 | Passwords hashed with Argon2id at OWASP's minimum settings (`golang.org/x/crypto`), at most 4 at a time. | OWASP's first choice; bcrypt is for legacy systems. Each hash takes 19 MiB, so the cap keeps a burst of sign-ins from exhausting a free-tier server. |
+| 2026-12-22 | The sign-in card says the site is a student demo, not the real Eneba. Keep it. | The page copies Eneba's look and logo and asks for a password, so without the note it would work as a phishing page. |
+| 2026-12-22 | The account menu follows Eneba's layout but lists only Orders and Log out. The bold name is the part of the email before the @. | Balance, cashback, Enebium and wishlist have nothing behind them. Accounts have no username, and a made-up one would never appear anywhere else. |

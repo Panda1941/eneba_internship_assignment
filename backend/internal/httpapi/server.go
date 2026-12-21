@@ -30,5 +30,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/products/{slug}", s.handleProduct)
 	mux.HandleFunc("GET /api/products/{slug}/related", s.handleRelatedProducts)
 	mux.HandleFunc("GET /api/offers", s.handleOffers)
+
+	mux.HandleFunc("POST /api/auth/register", s.handleRegister)
+	mux.HandleFunc("POST /api/auth/login", s.handleLogin)
+	mux.HandleFunc("POST /api/auth/logout", s.handleLogout)
+	mux.HandleFunc("GET /api/auth/me", s.requireUser(s.handleMe))
 	return withCORS(s.corsOrigins, mux)
 }

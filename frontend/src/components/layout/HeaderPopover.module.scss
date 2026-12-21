@@ -1,0 +1,84 @@
+@use 'tokens' as *;
+
+$arrow-size: 12px;
+
+.trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: $space-2xs;
+  border: none;
+  background: none;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+// --top, --right, --width and --arrow-right come from the button's position.
+.popover {
+  position: fixed;
+  inset: calc(var(--top) + #{$arrow-size}) var(--right) auto auto;
+  width: var(--width);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: none;
+  outline: none;
+  background: $color-bg-raised;
+  color: $color-text;
+  box-shadow: $shadow-card;
+
+  &::backdrop {
+    background: $color-bg-overlay;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    right: var(--arrow-right);
+    bottom: 100%;
+    border: $arrow-size solid transparent;
+    border-top-width: 0;
+    border-bottom-color: $color-bg-raised;
+    transform: translateX(50%);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--top) - #{$arrow-size + $space-md});
+  padding: $space-md;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: $space-sm;
+  border-bottom: 1px solid $color-border;
+}
+
+.title {
+  @include text-heading($font-size-h4);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  padding: $space-2xs;
+  border: none;
+  background: none;
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}

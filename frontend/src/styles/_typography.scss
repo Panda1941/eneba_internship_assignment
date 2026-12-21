@@ -15,6 +15,7 @@ $font-size-lg: 1.8rem; // 18px
 $font-size-xl: 2rem; // 20px: prices
 $font-size-2xl: 2.4rem; // 24px
 $font-size-3xl: 3rem; // 30px
+$font-size-display: clamp(4rem, 4.6vw, 8.8rem); // the sign-in welcome, 88px at 1920px
 
 // Fluid headings, copied from eneba.com: they grow slightly with the viewport.
 $font-size-h1: calc(2rem + 0.8vw);

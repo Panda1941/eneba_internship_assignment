@@ -1,0 +1,104 @@
+@use 'tokens' as *;
+
+$avatar-size: 32px;
+
+.guest {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  white-space: nowrap;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+  @include text-label;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.divider {
+  width: 1px;
+  height: $font-size-sm;
+  background: $color-text-soft;
+}
+
+// Phones only have room for the icon. The login page links to sign-up.
+.text,
+.divider,
+.register {
+  @include below($breakpoint-sm) {
+    display: none;
+  }
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  border: 1px solid $color-text;
+  border-radius: $radius-round;
+  background: $color-bg-surface;
+  color: $color-text;
+  @include text-label;
+  font-weight: $font-weight-bold;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  padding-bottom: $space-md;
+  border-bottom: 1px solid $color-border;
+}
+
+.details {
+  min-width: 0;
+}
+
+.name,
+.email {
+  overflow: hidden;
+  font-size: $font-size-sm;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: $font-weight-bold;
+}
+
+.email {
+  color: $color-lavender;
+}
+
+.menu {
+  padding-top: $space-xs;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  width: 100%;
+  height: $control-height;
+  padding: 0;
+  border: none;
+  background: none;
+  @include text-label;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
