@@ -29,7 +29,7 @@ function ProductLoader({ slug }: { slug: string }) {
   useDocumentTitle(state.status === 'success' ? state.data.name : missing ? 'Product not found' : 'Product')
 
   if (state.status === 'loading') return <ProductPageSkeleton />
-  if (missing) return <EmptyState title="Product not found" message="This product doesn't exist or is no longer sold." />
+  if (missing) return <EmptyState icon="search" title="Product not found" message="This product doesn't exist or is no longer sold." />
   if (state.status === 'error') {
     return (
       <main>

@@ -40,8 +40,7 @@ function OfferActions({ offer, buyVariant = 'outline' }: OfferActionsProps) {
         title={inCart ? 'In your cart' : 'Add to cart'}
         onClick={() => (inCart ? openCart() : addToCart(offer.id))}
       >
-        <Icon name={inCart ? 'check' : 'plus'} size={16} />
-        <Icon name="cart" size={20} />
+        <Icon name={inCart ? 'cart-check' : 'cart-plus'} size={26} />
       </Button>
     </>
   )

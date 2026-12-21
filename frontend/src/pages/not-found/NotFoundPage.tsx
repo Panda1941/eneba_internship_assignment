@@ -3,7 +3,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 function NotFoundPage() {
   useDocumentTitle('Page not found')
-  return <EmptyState title="Page not found" message="This page doesn't exist, or hasn't been built yet." />
+  return <EmptyState icon="search" title="Page not found" message="This page doesn't exist, or hasn't been built yet." />
 }
 
 export default NotFoundPage

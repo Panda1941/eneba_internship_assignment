@@ -70,7 +70,7 @@ function CartPopover() {
           dialogRef.current?.showModal()
         }}
       >
-        <Icon name="cart" />
+        <Icon name="cart" size={26} />
         {count > 0 && <span className={styles.badge}>{count}</span>}
       </button>
 

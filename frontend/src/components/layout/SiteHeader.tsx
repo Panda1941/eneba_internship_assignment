@@ -26,11 +26,11 @@ function SiteHeader() {
 
         <div className={styles.actions}>
           <button type="button" className={styles.iconButton} aria-label="Wishlist">
-            <Icon name="heart" />
+            <Icon name="heart" size={26} />
           </button>
           <CartPopover />
           <Link to="/login" className={styles.account} aria-label="Log in or register">
-            <Icon name="user" />
+            <Icon name="user" size={26} />
             <span>Log in | Register</span>
           </Link>
         </div>

@@ -14,7 +14,7 @@ function CartPage() {
   const cart = useCart()
 
   if (cart.length === 0) {
-    return <EmptyState title="Your cart is empty" message="Pick a game, compare its sellers and add the offer you like." />
+    return <EmptyState icon="cart" title="Your cart is empty" message="Pick a game, compare its sellers and add the offer you like." />
   }
   return <FilledCart cart={cart} />
 }

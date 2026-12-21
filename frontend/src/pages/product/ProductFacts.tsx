@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import type { ProductDetail } from '../../api/products'
-import Icon, { type IconName } from '../../components/ui/Icon'
+import Icon from '../../components/ui/Icon'
+import PlatformLogo from '../../components/ui/PlatformLogo'
 import styles from './ProductFacts.module.scss'
+
+const ICON_SIZE = 34
 
 type ProductFactsProps = {
   product: ProductDetail
@@ -14,18 +17,22 @@ function ProductFacts({ product, onShowActivation }: ProductFactsProps) {
   return (
     <ul className={styles.facts}>
       {/* A region lock is the costliest thing to miss, so it is not green. */}
-      <Fact icon="globe" title={product.regionLabel} tone={product.region === 'global' ? 'good' : 'warn'}>
+      <Fact
+        icon={<Icon name={product.region === 'global' ? 'globe' : 'pin'} size={ICON_SIZE} />}
+        title={product.regionLabel}
+        tone={product.region === 'global' ? 'good' : 'warn'}
+      >
         {product.activation.regionNote}
       </Fact>
-      <Fact icon="monitor" title={product.platformLabel}>
+      <Fact icon={<PlatformLogo platform={product.platform} size={ICON_SIZE} />} title={product.platformLabel}>
         <button type="button" className={styles.link} onClick={onShowActivation}>
           See how to activate
         </button>
       </Fact>
-      <Fact icon="key" title="Digital key">
+      <Fact icon={<Icon name="key" size={ICON_SIZE} />} title="Digital key">
         You get a code, not a disc
       </Fact>
-      <Fact icon="bolt" title="Instant delivery">
+      <Fact icon={<Icon name="bolt" size={ICON_SIZE} />} title="Instant delivery">
         The key appears right after payment
       </Fact>
     </ul>
@@ -33,14 +40,14 @@ function ProductFacts({ product, onShowActivation }: ProductFactsProps) {
 }
 
 function Fact({ icon, title, tone, children }: {
-  icon: IconName
+  icon: ReactNode
   title: string
   tone?: 'good' | 'warn'
   children: ReactNode
 }) {
   return (
     <li className={[styles.fact, tone && styles[tone]].filter(Boolean).join(' ')}>
-      <Icon name={icon} size={32} />
+      {icon}
       <div>
         <p className={styles.title}>{title}</p>
         <div className={styles.text}>{children}</div>

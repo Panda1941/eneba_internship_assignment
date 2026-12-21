@@ -3,28 +3,32 @@ import { Link } from 'react-router'
 import { getCategories, type Category } from '../../../api/home'
 import BlockError from '../../../components/ui/BlockError'
 import Icon, { type IconName } from '../../../components/ui/Icon'
+import PlatformLogo from '../../../components/ui/PlatformLogo'
 import Skeleton from '../../../components/ui/Skeleton'
 import { useRequest } from '../../../hooks/useRequest'
 import styles from './CategoriesBlock.module.scss'
 
 const PLACEHOLDER_COUNT = 11
 
+// The line icons keep some space around them that the logos don't, so they are
+// drawn larger to look the same size.
+const LOGO_SIZE = 32
+const ICON_SIZE = 38
+
 // How much of the visible row one arrow click scrolls.
 const SCROLL_FRACTION = 0.8
 
-const CONSOLE_PLATFORMS = new Set(['xbox', 'psn', 'nintendo'])
-
 const typeIcons: Record<string, IconName> = {
   game: 'gamepad',
-  dlc: 'layers',
-  gift_card: 'gift',
-  subscription: 'refresh',
+  dlc: 'puzzle',
+  gift_card: 'gift-card',
+  subscription: 'subscription',
 }
 
 // Icons are presentation only; the categories themselves come from the API.
-function categoryIcon(category: Category): IconName {
-  if (category.kind === 'type') return typeIcons[category.value] ?? 'gamepad'
-  return CONSOLE_PLATFORMS.has(category.value) ? 'tv' : 'monitor'
+function CategoryIcon({ category }: { category: Category }) {
+  if (category.kind === 'platform') return <PlatformLogo platform={category.value} size={LOGO_SIZE} />
+  return <Icon name={typeIcons[category.value] ?? 'gamepad'} size={ICON_SIZE} />
 }
 
 type CategoriesBlockProps = {
@@ -46,7 +50,7 @@ function CategoriesBlock({ source }: CategoriesBlockProps) {
         <li key={`${category.kind}:${category.value}`}>
           <Link className={styles.item} to={`/store?${category.kind}=${encodeURIComponent(category.value)}`}>
             <span className={styles.icon}>
-              <Icon name={categoryIcon(category)} />
+              <CategoryIcon category={category} />
             </span>
             {category.label}
           </Link>
@@ -61,7 +65,7 @@ export function CategoriesSkeleton() {
     <CategoriesRow busy>
       {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
         <li key={index} className={styles.item}>
-          <Skeleton shape="circle" width={32} height={32} />
+          <Skeleton shape="circle" width={ICON_SIZE} height={ICON_SIZE} />
           <Skeleton shape="text" width={64} />
         </li>
       ))}
