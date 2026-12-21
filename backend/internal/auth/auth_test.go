@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -12,18 +13,22 @@ import (
 )
 
 func TestPasswordHash(t *testing.T) {
-	hash := hashPassword("correct horse")
-	if !passwordMatches("correct horse", hash) {
-		t.Error("the right password doesn't match")
+	ctx := t.Context()
+	hash, err := hashPassword(ctx, "correct horse")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if passwordMatches("Correct horse", hash) {
+	if ok, err := passwordMatches(ctx, "correct horse", hash); err != nil || !ok {
+		t.Errorf("the right password doesn't match: %v", err)
+	}
+	if ok, _ := passwordMatches(ctx, "Correct horse", hash); ok {
 		t.Error("a wrong password matches")
 	}
-	if hash == hashPassword("correct horse") {
+	if again, _ := hashPassword(ctx, "correct horse"); again == hash {
 		t.Error("two hashes of one password are equal, so the salt isn't random")
 	}
 	for _, bad := range []string{"", "!", "$argon2id$v=19$m=19456,t=2,p=1$$"} {
-		if passwordMatches("", bad) {
+		if ok, _ := passwordMatches(ctx, "", bad); ok {
 			t.Errorf("passwordMatches accepts the hash %q", bad)
 		}
 	}
@@ -45,7 +50,13 @@ func TestValidEmail(t *testing.T) {
 // Runs in a transaction that is rolled back, so nothing is stored.
 func TestAccountAndSession(t *testing.T) {
 	ctx := t.Context()
-	conn, err := pgx.Connect(ctx, config.Load().DatabaseURL)
+	databaseURL := config.Load().DatabaseURL
+	// The test holds table locks, so it never runs against a shared database.
+	u, err := url.Parse(databaseURL)
+	if err != nil || (u.Hostname() != "localhost" && u.Hostname() != "127.0.0.1" && u.Hostname() != "::1") {
+		t.Skip("skipping: DATABASE_URL is not a local database")
+	}
+	conn, err := pgx.Connect(ctx, databaseURL)
 	if err != nil {
 		t.Skipf("skipping: database not reachable (run docker compose up -d --wait): %v", err)
 	}
@@ -62,18 +73,18 @@ func TestAccountAndSession(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	user, err := Register(ctx, tx, " Auth.Test@example.test ", "long enough")
+	user, first, err := Register(ctx, tx, " Auth.Test@example.test ", "long enough")
 	if err != nil {
 		t.Fatalf("Register: %v", err)
 	}
 	if user.Email != "Auth.Test@example.test" {
 		t.Errorf("email = %q, want it trimmed", user.Email)
 	}
-	if _, err := Register(ctx, tx, "auth.test@EXAMPLE.test", "long enough"); !errors.Is(err, ErrEmailTaken) {
+	if _, _, err := Register(ctx, tx, "auth.test@EXAMPLE.test", "long enough"); !errors.Is(err, ErrEmailTaken) {
 		t.Errorf("registering the same email in another case: %v, want ErrEmailTaken", err)
 	}
 	var invalid *InvalidInputError
-	if _, err := Register(ctx, tx, "other@example.test", "short"); !errors.As(err, &invalid) || invalid.Field != "password" {
+	if _, _, err := Register(ctx, tx, "other@example.test", "short"); !errors.As(err, &invalid) || invalid.Field != "password" {
 		t.Errorf("short password: %v, want a password error", err)
 	}
 
@@ -86,10 +97,6 @@ func TestAccountAndSession(t *testing.T) {
 		}
 	}
 
-	first, err := CreateSession(ctx, tx, user.ID)
-	if err != nil {
-		t.Fatalf("CreateSession: %v", err)
-	}
 	second, err := CreateSession(ctx, tx, user.ID)
 	if err != nil {
 		t.Fatalf("CreateSession: %v", err)

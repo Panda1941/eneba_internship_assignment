@@ -21,9 +21,11 @@ type RequestOptions = {
   // The signed-in user's session token, for endpoints that need one.
   token?: string
   signal?: AbortSignal
+  // Finish the request even if the page is closed meanwhile.
+  keepalive?: boolean
 }
 
-async function request(path: string, { method, body, token, signal }: RequestOptions): Promise<Response> {
+async function request(path: string, { method, body, token, signal, keepalive }: RequestOptions): Promise<Response> {
   const headers = new Headers()
   if (body !== undefined) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
@@ -33,6 +35,7 @@ async function request(path: string, { method, body, token, signal }: RequestOpt
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
+    keepalive,
   })
   if (!response.ok) {
     // A proxy or crashed server may answer with something other than JSON.
@@ -52,5 +55,5 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
 
 // For endpoints that answer without a body.
 export async function post(path: string, token: string): Promise<void> {
-  await request(path, { method: 'POST', token })
+  await request(path, { method: 'POST', token, keepalive: true })
 }

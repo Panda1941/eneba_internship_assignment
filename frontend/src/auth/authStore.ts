@@ -45,13 +45,15 @@ function onStorage(event: StorageEvent) {
 }
 
 function subscribe(listener: () => void) {
-  if (listeners.size === 0) window.addEventListener('storage', onStorage)
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
-    if (listeners.size === 0) window.removeEventListener('storage', onStorage)
   }
 }
+
+// Always on, not only while subscribed: a page without a subscriber would miss
+// another tab's change and keep the old value.
+window.addEventListener('storage', onStorage)
 
 export function useUser(): User | null {
   return useSyncExternalStore(subscribe, () => session?.user ?? null)

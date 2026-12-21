@@ -33,6 +33,16 @@ function CheckoutLayout() {
   )
 }
 
+// The login and sign-up pages have no site header or footer, as on eneba.com.
+function AuthLayout() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  )
+}
+
 const router = createBrowserRouter([
   {
     element: <StoreLayout />,
@@ -46,8 +56,13 @@ const router = createBrowserRouter([
     element: <CheckoutLayout />,
     children: [{ path: '/cart', element: <CartPage /> }],
   },
-  { path: '/login', element: <AuthPage mode="login" /> },
-  { path: '/register', element: <AuthPage mode="register" /> },
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: '/login', element: <AuthPage mode="login" /> },
+      { path: '/register', element: <AuthPage mode="register" /> },
+    ],
+  },
 ])
 
 function App() {

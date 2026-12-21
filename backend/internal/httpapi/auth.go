@@ -30,7 +30,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	user, err := auth.Register(r.Context(), s.db, input.Email, input.Password)
+	user, token, err := auth.Register(r.Context(), s.db, input.Email, input.Password)
 	var invalid *auth.InvalidInputError
 	switch {
 	case errors.As(err, &invalid):
@@ -40,7 +40,7 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		serverError(w, r, "register", err)
 	default:
-		s.startSession(w, r, http.StatusCreated, user)
+		writeSession(w, http.StatusCreated, token, user)
 	}
 }
 
@@ -56,16 +56,16 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		serverError(w, r, "log in", err)
 	default:
-		s.startSession(w, r, http.StatusOK, user)
+		token, err := auth.CreateSession(r.Context(), s.db, user.ID)
+		if err != nil {
+			serverError(w, r, "start session", err)
+			return
+		}
+		writeSession(w, http.StatusOK, token, user)
 	}
 }
 
-func (s *Server) startSession(w http.ResponseWriter, r *http.Request, status int, user auth.User) {
-	token, err := auth.CreateSession(r.Context(), s.db, user.ID)
-	if err != nil {
-		serverError(w, r, "start session", err)
-		return
-	}
+func writeSession(w http.ResponseWriter, status int, token string, user auth.User) {
 	writeJSON(w, status, map[string]any{"token": token, "user": user})
 }
 
