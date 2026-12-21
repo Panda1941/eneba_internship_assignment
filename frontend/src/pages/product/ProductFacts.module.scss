@@ -13,6 +13,7 @@
 
 .fact {
   display: flex;
+  align-items: center;
   gap: $space-sm;
 
   svg {
@@ -33,7 +34,7 @@
 }
 
 .good svg {
-  color: $color-success;
+  color: $color-success-light;
 }
 
 .warn {

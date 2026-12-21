@@ -4,7 +4,7 @@ import Icon from '../../components/ui/Icon'
 import PlatformLogo from '../../components/ui/PlatformLogo'
 import styles from './ProductFacts.module.scss'
 
-const ICON_SIZE = 34
+const ICON_SIZE = 36
 
 type ProductFactsProps = {
   product: ProductDetail
@@ -18,13 +18,13 @@ function ProductFacts({ product, onShowActivation }: ProductFactsProps) {
     <ul className={styles.facts}>
       {/* A region lock is the costliest thing to miss, so it is not green. */}
       <Fact
-        icon={<Icon name={product.region === 'global' ? 'globe' : 'pin'} size={ICON_SIZE} />}
+        icon={<Icon name={product.region === 'global' ? 'circle-check' : 'circle-alert'} size={ICON_SIZE} />}
         title={product.regionLabel}
         tone={product.region === 'global' ? 'good' : 'warn'}
       >
         {product.activation.regionNote}
       </Fact>
-      <Fact icon={<PlatformLogo platform={product.platform} size={ICON_SIZE} />} title={product.platformLabel}>
+      <Fact icon={<PlatformLogo platform={product.platform} size={ICON_SIZE} colored />} title={product.platformLabel}>
         <button type="button" className={styles.link} onClick={onShowActivation}>
           See how to activate
         </button>
@@ -32,7 +32,7 @@ function ProductFacts({ product, onShowActivation }: ProductFactsProps) {
       <Fact icon={<Icon name="key" size={ICON_SIZE} />} title="Digital key">
         You get a code, not a disc
       </Fact>
-      <Fact icon={<Icon name="bolt" size={ICON_SIZE} />} title="Instant delivery">
+      <Fact icon={<Icon name="instant-delivery" size={ICON_SIZE} />} title="Instant delivery">
         The key appears right after payment
       </Fact>
     </ul>

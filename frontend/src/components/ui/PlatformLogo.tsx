@@ -1,3 +1,5 @@
+import styles from './PlatformLogo.module.scss'
+
 // Platform logos from Simple Icons (https://simpleicons.org, CC0), on a 24px
 // grid. Xbox and Nintendo Switch come from version 11, the rest from 16. The
 // logos are trademarks of their owners and only say which platform a key is for.
@@ -28,18 +30,29 @@ type PlatformLogoProps = {
   // A platform value from the API, such as "steam".
   platform: string
   size?: number
+  // Shows the logo in its own colors where there is room for them. Only Steam's
+  // has any here; the others stay white.
+  colored?: boolean
 }
 
 // Renders nothing for a platform without a logo here, so always show its name too.
-function PlatformLogo({ platform, size = 24 }: PlatformLogoProps) {
+function PlatformLogo({ platform, size = 24, colored = false }: PlatformLogoProps) {
   const logo = logos[platform]
   if (!logo) return null
+  const steamBadge = colored && platform === 'steam'
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+    <svg
+      aria-hidden="true"
+      className={steamBadge ? styles.steamBadge : undefined}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
       {platform === 'steam' ? (
         <>
           <path d={DISC + logo} fillRule="evenodd" />
-          <circle cx={12} cy={12} r={11.2} fill="none" stroke="currentColor" strokeWidth={1.6} />
+          {!steamBadge && <circle cx={12} cy={12} r={11.2} fill="none" stroke="currentColor" strokeWidth={1.6} />}
         </>
       ) : (
         <path d={logo} />

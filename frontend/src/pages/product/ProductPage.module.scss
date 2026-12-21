@@ -75,7 +75,6 @@ $cover-width-sm: 110px;
   grid-area: intro;
   display: grid;
   grid-template-columns: $cover-width minmax(0, 1fr);
-  align-items: start;
   gap: $space-lg;
 
   @include below($breakpoint-sm) {
@@ -104,18 +103,22 @@ $cover-width-sm: 110px;
 }
 
 .cover {
+  align-self: start;
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   background: $color-bg-deep;
 }
 
-// On phones the facts need the full width, so the summary's children join the
-// intro grid themselves.
+// The name lines up with the top of the cover and the facts with its bottom. On
+// phones the facts need the full width, so the summary's children join the intro
+// grid themselves.
 .summary {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: $space-lg;
+  padding-bottom: $space-md;
 
   @include below($breakpoint-sm) {
     display: contents;
