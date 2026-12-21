@@ -1,6 +1,13 @@
 @use 'tokens' as *;
 
-.login {
+.guest {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  white-space: nowrap;
+}
+
+.link {
   display: flex;
   align-items: center;
   gap: $space-2xs;
@@ -12,11 +19,20 @@
       color: $color-primary;
     }
   }
+}
 
+.divider {
+  width: 1px;
+  height: $font-size-sm;
+  background: $color-text-soft;
+}
+
+// Phones only have room for the icon. The login page links to sign-up.
+.text,
+.divider,
+.register {
   @include below($breakpoint-sm) {
-    span {
-      display: none;
-    }
+    display: none;
   }
 }
 
