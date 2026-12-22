@@ -14,10 +14,11 @@ import (
 )
 
 const (
-	storePageSize   = 24
-	suggestionCount = 6
-	maxQueryLength  = 100
-	maxFilterValues = 30
+	storePageSize     = 24
+	suggestedQueries  = 5
+	suggestedProducts = 6
+	maxQueryLength    = 100
+	maxFilterValues   = 30
 	// maxPriceCents and maxPage keep the numbers within what the database can hold.
 	maxPriceCents = 100_000_000
 	maxPage       = 1_000_000
@@ -46,8 +47,12 @@ func (s *Server) handleSuggestions(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	suggestions, err := catalog.Suggest(r.Context(), s.db, query, suggestionCount)
+	suggestions, err := catalog.Suggest(r.Context(), s.db, query, suggestedQueries, suggestedProducts)
 	respondValue(w, r, "suggestions", suggestions, err)
+}
+
+func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, catalog.StoreSettings)
 }
 
 func respondValue(w http.ResponseWriter, r *http.Request, what string, value any, err error) {

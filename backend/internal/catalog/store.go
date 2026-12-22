@@ -143,13 +143,19 @@ func Browse(ctx context.Context, db Querier, q StoreQuery) (StorePage, error) {
 
 // Suggestions is what the search box shows while the visitor types.
 type Suggestions struct {
+	// Queries are searches to pick from: the matching games' plain titles.
+	Queries  []string         `json:"queries"`
 	Products []ProductSummary `json:"products"`
 	Total    int              `json:"total"`
 }
 
+// platformSuffix is the end of a product name, such as " Steam Key GLOBAL".
+// product_search_words (migration 00005) cuts it off the same way.
+const platformSuffix = `\s(Steam|Epic Games|GOG\.com|EA App|Ubisoft Connect|Xbox Live|PSN|Nintendo eShop) Key(\s.*)?$`
+
 // Suggest returns the best matches for a search and how many there are in all.
-func Suggest(ctx context.Context, db Querier, query string, limit int) (Suggestions, error) {
-	result := Suggestions{Products: []ProductSummary{}}
+func Suggest(ctx context.Context, db Querier, query string, queryLimit, productLimit int) (Suggestions, error) {
+	result := Suggestions{Queries: []string{}, Products: []ProductSummary{}}
 	found, err := resolveSearch(ctx, db, query)
 	if err != nil || found.matchesNothing() {
 		return result, err
@@ -164,6 +170,24 @@ func Suggest(ctx context.Context, db Querier, query string, limit int) (Suggesti
 		return result, fmt.Errorf("count suggestions: %w", err)
 	}
 
+	// One title covers every platform and region of a game.
+	args = nil
+	rows, err = db.Query(ctx, `
+		WITH `+listedMatching(found, &args)+`,
+		`+sales+`
+		SELECT search_normalize(regexp_replace(l.name, `+args.add(platformSuffix)+`, '')) AS title
+		FROM listed l
+		LEFT JOIN sales s ON s.product_id = l.id
+		GROUP BY title
+		ORDER BY max(l.score) DESC, bool_or(l.type = 'game') DESC, coalesce(sum(s.sold), 0) DESC, title
+		LIMIT `+args.add(queryLimit), args...)
+	if err != nil {
+		return result, fmt.Errorf("query suggested searches: %w", err)
+	}
+	if result.Queries, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil {
+		return result, fmt.Errorf("read suggested searches: %w", err)
+	}
+
 	args = nil
 	result.Products, err = querySummaries(ctx, db, "suggestions", `
 		WITH `+listedMatching(found, &args)+`,
@@ -172,7 +196,7 @@ func Suggest(ctx context.Context, db Querier, query string, limit int) (Suggesti
 		FROM listed l
 		LEFT JOIN sales s ON s.product_id = l.id
 		ORDER BY `+bestMatchOrder+`
-		LIMIT `+args.add(limit), args...)
+		LIMIT `+args.add(productLimit), args...)
 	return result, err
 }
 

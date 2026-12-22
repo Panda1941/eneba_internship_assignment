@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { getStore, type FacetOption, type Facets, type StoreResult } from '../../api/store'
 import ProductCard from '../../components/product/ProductCard'
 import ProductCardPlaceholder from '../../components/product/ProductCardPlaceholder'
@@ -10,14 +10,16 @@ import Icon from '../../components/ui/Icon'
 import Skeleton from '../../components/ui/Skeleton'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useRequest } from '../../hooks/useRequest'
-import { formatPrice } from '../../utils/money'
+import { currentSettings, EURO, loadSettings, useSettings, type Settings } from '../../settings/settingsStore'
+import { formatMoney } from '../../utils/money'
 import Pagination from './Pagination'
 import StoreFilters from './StoreFilters'
 import {
   clearFilters,
   filterNames,
   pageLink,
-  parsePrice,
+  priceCurrency,
+  priceLimit,
   searchQuery,
   setPrices,
   setSort,
@@ -29,6 +31,13 @@ import {
 import styles from './StorePage.module.scss'
 
 const PLACEHOLDER_COUNT = 12
+const ALL_PRODUCTS = 'All products'
+
+const sectionTitles: Record<string, string> = {
+  'best-selling': 'Best sellers',
+  discount: 'Deals',
+  newest: 'New releases',
+}
 
 const facetOf: Record<FilterName, keyof Omit<Facets, 'price'>> = {
   type: 'types',
@@ -37,9 +46,20 @@ const facetOf: Record<FilterName, keyof Omit<Facets, 'price'>> = {
   genre: 'genres',
 }
 
+// What the list is, for the title and breadcrumb: the one platform or product
+// type picked, or the shop section the sort order stands for.
+function categoryLabel(params: URLSearchParams, facets: Facets): string {
+  const picked = [
+    ...params.getAll('platform').map((value) => facets.platforms.find((option) => option.value === value)?.label ?? value),
+    ...params.getAll('type').map((value) => facets.types.find((option) => option.value === value)?.label ?? value),
+  ]
+  if (picked.length === 1) return picked[0]
+  return (picked.length === 0 && sectionTitles[params.get('sort') ?? '']) || ALL_PRODUCTS
+}
+
 type Chip = { key: string; label: string; without: URLSearchParams }
 
-function activeFilters(params: URLSearchParams, facets?: Facets): Chip[] {
+function activeFilters(params: URLSearchParams, settings: Settings, facets?: Facets): Chip[] {
   const chips: Chip[] = filterNames.flatMap((name) =>
     [...new Set(params.getAll(name))].map((value) => {
       const options: FacetOption[] = facets?.[facetOf[name]] ?? []
@@ -47,13 +67,15 @@ function activeFilters(params: URLSearchParams, facets?: Facets): Chip[] {
       return { key: `${name}:${value}`, label, without: toggleFilter(params, name, value) }
     }),
   )
-  const min = parsePrice(params.get('minPrice'))
-  const max = parsePrice(params.get('maxPrice'))
+  const { currency } = settings
+  const min = priceLimit(params, 'minPrice', settings)
+  const max = priceLimit(params, 'maxPrice', settings)
+  const text = (cents: number | null) => (cents === null ? '' : String(cents / 100))
   if (min !== null) {
-    chips.push({ key: 'min', label: `From ${formatPrice(min)}`, without: setPrices(params, '', params.get('maxPrice') ?? '') })
+    chips.push({ key: 'min', label: `From ${formatMoney(min, currency.code)}`, without: setPrices(params, '', text(max), currency.code) })
   }
   if (max !== null) {
-    chips.push({ key: 'max', label: `Up to ${formatPrice(max)}`, without: setPrices(params, params.get('minPrice') ?? '', '') })
+    chips.push({ key: 'max', label: `Up to ${formatMoney(max, currency.code)}`, without: setPrices(params, text(min), '', currency.code) })
   }
   return chips
 }
@@ -63,18 +85,23 @@ function StorePage() {
   const [params, setParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const query = searchQuery(params)
-  const request = toApiParams(params)
-  const key = request.toString()
-  const { state, retry } = useRequest(
-    async (signal) => ({ key, result: await getStore(request, signal) }),
-    key,
-  )
-  useDocumentTitle(query ? `Search: ${query}` : 'Store')
+  const settings = useSettings()
+  const key = params.toString()
+  const { state, retry } = useRequest(async (signal) => {
+    // Limits typed in another currency need its rate first.
+    if (priceCurrency(params) !== EURO.code) await loadSettings()
+    return { key, result: await getStore(toApiParams(params, currentSettings().options.currencies), signal) }
+  }, key)
 
   // The previous list stays, dimmed, until the next one arrives.
   const result = state.status === 'success' ? state.data.result : undefined
   const updating = state.status === 'success' && state.data.key !== key
-  const chips = activeFilters(params, result?.facets)
+  const chips = activeFilters(params, settings, result?.facets)
+
+  const title = query ? `Results for “${query}”` : result && categoryLabel(params, result.facets)
+  useDocumentTitle(query ? `Search: ${query}` : (title ?? 'Store'))
+  const options = sortOptions(query !== '')
+  const sort = options.find((option) => option.value === params.get('sort'))?.value ?? (query ? 'relevance' : 'best-selling')
 
   // Filtering keeps the scroll position, so several boxes can be ticked in a row.
   // flushSync, or the router updates at low priority and a ticked box flickers back.
@@ -82,27 +109,20 @@ function StorePage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.header}>
-        <div>
-          <h1 className={styles.title}>{query ? `Results for “${query}”` : 'All products'}</h1>
-          <p className={styles.summary} role="status">
-            {result && <Summary result={result} />}
-          </p>
-        </div>
-        <label className={styles.sort}>
-          Sort by
-          <select
-            value={request.get('sort') ?? (query ? 'relevance' : 'best-selling')}
-            onChange={(event) => update(setSort(params, event.target.value))}
-          >
-            {sortOptions(query !== '').map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <nav aria-label="Breadcrumb">
+        <ol className={styles.breadcrumb}>
+          <li>
+            <Link to="/" aria-label="Home">
+              <Icon name="home" size={16} />
+            </Link>
+          </li>
+          <li>
+            <Link to="/store">Store</Link>
+          </li>
+          {(query || (title && title !== ALL_PRODUCTS)) && <li aria-current="page">{query ? 'Search' : title}</li>}
+        </ol>
+      </nav>
+      <h1 className={styles.title}>{title ?? <Skeleton shape="text" width={240} height={28} />}</h1>
 
       <div className={styles.columns}>
         <Button
@@ -123,6 +143,7 @@ function StorePage() {
             <StoreFilters
               facets={result.facets}
               params={params}
+              settings={settings}
               onToggle={(name, value) => update(toggleFilter(params, name, value))}
               onChange={update}
             />
@@ -150,6 +171,22 @@ function StorePage() {
               </li>
             </ul>
           )}
+
+          <div className={styles.toolbar}>
+            <p role="status">{result && <Summary result={result} />}</p>
+            <label className={styles.sort}>
+              <Icon name="sort" size={20} />
+              <span className="visually-hidden">Sort by</span>
+              <select value={sort} onChange={(event) => update(setSort(params, event.target.value))}>
+                {options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevron-down" size={14} />
+            </label>
+          </div>
 
           {state.status === 'loading' && (
             <ul className={styles.grid}>
@@ -199,7 +236,7 @@ function StorePage() {
 function Summary({ result }: { result: StoreResult }) {
   return (
     <>
-      {result.total} {result.total === 1 ? 'product' : 'products'}
+      Results found: <strong>{result.total}</strong>
       {result.correctedQuery && (
         <>
           {' '}

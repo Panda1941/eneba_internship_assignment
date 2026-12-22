@@ -91,7 +91,7 @@ func TestSearch(t *testing.T) {
 			if page.CorrectedQuery != tt.corrected {
 				t.Errorf("CorrectedQuery = %q, want %q", page.CorrectedQuery, tt.corrected)
 			}
-			suggestions, err := Suggest(t.Context(), tx, tt.query, 1)
+			suggestions, err := Suggest(t.Context(), tx, tt.query, 5, 1)
 			if err != nil {
 				t.Fatalf("Suggest: %v", err)
 			}
@@ -200,6 +200,35 @@ func TestSearchIgnoresSoldOutProducts(t *testing.T) {
 		}
 		if got := slugs(page.Products); !slices.Equal(got, []string{want}) {
 			t.Errorf("%q found %v, want %s", query, got, want)
+		}
+	}
+}
+
+func TestSuggestedSearches(t *testing.T) {
+	tx := beginTx(t)
+	seedStore(t, tx)
+	insertNamed(t, tx, insertSeller(t, tx, "other"), "elden-psn", "Elden Ring PSN Key EUROPE", "psn", "europe", "game", []string{"RPG"}, 3500)
+
+	got, err := Suggest(t.Context(), tx, "eldn", 5, 5)
+	if err != nil {
+		t.Fatalf("Suggest: %v", err)
+	}
+	// Two platforms, one title. It comes before the DLC.
+	if want := []string{"elden ring", "elden ring shadow of the erdtree"}; !slices.Equal(got.Queries, want) {
+		t.Errorf("Queries = %q, want %q", got.Queries, want)
+	}
+	for _, query := range got.Queries {
+		if page, err := Browse(t.Context(), tx, StoreQuery{Search: query, PageSize: 5}); err != nil || page.Total == 0 {
+			t.Errorf("suggested search %q finds %d products (error %v)", query, page.Total, err)
+		}
+	}
+}
+
+// Every product region has to activate somewhere, or its keys look unusable everywhere.
+func TestSettingsCoverRegions(t *testing.T) {
+	for _, region := range regions {
+		if !slices.ContainsFunc(StoreSettings.Countries, func(c Country) bool { return slices.Contains(c.Regions, region.value) }) {
+			t.Errorf("no country activates region %q", region.value)
 		}
 	}
 }

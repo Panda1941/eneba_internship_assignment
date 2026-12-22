@@ -88,9 +88,10 @@ Product rails return 10 products, each with the catalog price (cheapest in-stock
 | Endpoint | Returns |
 |---|---|
 | `GET /api/products` | One page (24) of listed products, the total, and the filter options with counts. |
-| `GET /api/search/suggestions?q=` | The 6 best matches and the total, for the search box while typing. |
+| `GET /api/search/suggestions?q=` | Up to 5 suggested searches (game titles), the 6 best products and the total, for the search box while typing. |
+| `GET /api/settings` | Countries with the regions that activate there, and currencies with their euro rate. |
 
-`/api/products` takes `q`, `platform`, `region`, `type`, `genre` (each can repeat), `minPrice`, `maxPrice` (cents), `sort` (`relevance`, `best-selling`, `discount`, `newest`, `price-asc`, `price-desc`) and `page`. Values of one filter are alternatives; different filters all have to hold. Each option's count ignores its own filter, so with Steam ticked you still see how many GOG would add. The store page keeps all of this in its own URL, with prices in euros.
+`/api/products` takes `q`, `platform`, `region`, `type`, `genre` (each can repeat), `minPrice`, `maxPrice` (cents), `sort` (`relevance`, `best-selling`, `discount`, `newest`, `price-asc`, `price-desc`) and `page`. Values of one filter are alternatives; different filters all have to hold. Each option's count ignores its own filter, so with Steam ticked you still see how many GOG would add. The store page keeps all of this in its own URL. Price limits there are in the currency they were typed in (`currency=PLN`, euros if absent), so 50 zł stays 50 zł.
 
 How a search is resolved (`internal/catalog/search.go`):
 
@@ -180,3 +181,7 @@ Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM 
 | 2026-12-22 | An unknown word gives no results, with best sellers below, instead of being ignored. | Showing The Witcher for "zelda wild" would look broken. |
 | 2026-12-22 | Database connections set `random_page_cost=1.1` and `jit=off`. Keep them. | With the defaults Postgres skipped the search index: 926 ms instead of 9 ms for one step at 50,000 products. |
 | 2026-12-22 | The store's search, filters, sort and page live in the URL. | Links can be shared and the back button works. |
+| 2026-12-22 | The settings dialog has a country, a language and a currency. The country marks keys that won't activate there; the currency converts shown prices. Checkout charges euros and the cart says so. Language lists only English. | Every control does something real. Charging in other currencies would need stored prices per currency, and translating the site didn't fit the deadline. |
+| 2026-12-22 | Exchange rates are fixed in `catalog/settings.go`, taken from the European Central Bank on the date the dialog shows. | They are only for display, and a live feed would be one more thing that can fail. |
+| 2026-12-22 | "Europe" keys count as working in the United Kingdom. | Our own note says "Activates only in Europe". Real keys vary by publisher. |
+| 2026-12-22 | The search panel, categories drawer, filter boxes and store header follow eneba.com. Product cards and the removable filter tags stay our own. | Paul compared both side by side and picked these. |

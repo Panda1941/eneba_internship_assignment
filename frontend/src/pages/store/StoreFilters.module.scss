@@ -2,17 +2,45 @@
 
 $checkbox-size: 18px;
 
-.group {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
+.section {
+  padding: $space-md;
+  background: $color-bg-raised;
 }
 
 .title {
-  margin-bottom: $space-xs;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
   @include text-heading($font-size-md);
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  svg {
+    margin-left: auto;
+  }
+
+  .section[open] & {
+    margin-bottom: $space-xs;
+
+    svg {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  min-width: $checkbox-size;
+  height: $checkbox-size;
+  border-radius: $radius-pill;
+  background: $color-primary;
+  color: $color-text-on-primary;
+  @include text-caption;
 }
 
 .option {
@@ -28,8 +56,18 @@ $checkbox-size: 18px;
     width: $checkbox-size;
     height: $checkbox-size;
     margin: 0;
-    accent-color: $color-primary;
+    border: 1px solid $color-text-light;
+    border-radius: $radius-xs;
+    appearance: none;
     cursor: pointer;
+
+    &:checked {
+      border-color: $color-primary;
+      // A check mark in the dark purple of text on yellow.
+      background: $color-primary
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f0a4d' stroke-width='3.5'%3E%3Cpath d='m5 12.5 4.7 4.7L19 7.5'/%3E%3C/svg%3E")
+        center / contain;
+    }
   }
 
   @include can-hover {
@@ -44,7 +82,7 @@ $checkbox-size: 18px;
 }
 
 .count {
-  color: $color-text-muted;
+  color: $color-text-light;
   font-variant-numeric: tabular-nums;
 }
 
@@ -66,8 +104,9 @@ $checkbox-size: 18px;
     min-width: 0;
     height: $control-height;
     padding-inline: $space-xs;
-    border: 1px solid $color-border-strong;
-    background: $color-bg-input;
+    border: none;
+    background: $color-bg-page;
+    box-shadow: $shadow-inset;
     font-size: $font-size-sm;
 
     &::placeholder {

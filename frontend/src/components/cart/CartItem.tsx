@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import type { CartOffer } from '../../api/offers'
 import { setCartQuantity } from '../../cart/cartStore'
 import Icon from '../ui/Icon'
-import { formatPrice } from '../../utils/money'
+import { useActivates, useFormatPrice, useSettings } from '../../settings/settingsStore'
 import styles from './CartItem.module.scss'
 
 type CartItemProps = {
@@ -15,8 +15,11 @@ type CartItemProps = {
 }
 
 function CartItem({ offer, wanted, quantity, compact, onRemove }: CartItemProps) {
+  const formatPrice = useFormatPrice()
   const { product, seller, stock } = offer
   const soldOut = stock === 0
+  const activates = useActivates(product.region)
+  const { country } = useSettings()
 
   return (
     <article className={[styles.item, compact && styles.compact].filter(Boolean).join(' ')}>
@@ -28,6 +31,9 @@ function CartItem({ offer, wanted, quantity, compact, onRemove }: CartItemProps)
         <h2 className={styles.name}>
           <Link to={`/products/${product.slug}`}>{product.name}</Link>
         </h2>
+        {activates === false && (
+          <p className={styles.warning}>This key won't activate in your country ({country?.name}).</p>
+        )}
         {soldOut && <p className={styles.warning}>Sold out. Remove it or pick another seller.</p>}
         {!soldOut && wanted > stock && <p className={styles.warning}>Only {stock} left, so we lowered the quantity.</p>}
       </div>

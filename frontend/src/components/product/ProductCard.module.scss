@@ -76,11 +76,6 @@
   @include text-label;
 }
 
-.region {
-  color: $color-success;
-  @include text-caption;
-}
-
 .price {
   display: flex;
   flex-direction: column;

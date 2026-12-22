@@ -1,0 +1,97 @@
+@use 'tokens' as *;
+
+$drawer-width: 400px;
+$logo-height: 32px;
+
+.drawer {
+  inset: 0 auto 0 0;
+  width: min(#{$drawer-width}, calc(100vw - #{$space-2xl}));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: none;
+  background: $color-bg-page;
+  color: $color-text;
+
+  &[open] {
+    animation: slide-in $duration-base ease-out;
+  }
+
+  &::backdrop {
+    background: $color-bg-overlay;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-sm $space-md;
+  border-bottom: 1px solid $color-border;
+
+  img {
+    width: auto;
+    height: $logo-height;
+  }
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  padding: $space-2xs;
+  border: none;
+  background: none;
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  padding-block: $space-md;
+}
+
+.title {
+  padding: $space-2xs $space-md;
+  color: $color-text-muted;
+  @include text-caption;
+}
+
+.link {
+  display: flex;
+  justify-content: space-between;
+  padding: $space-xs $space-md;
+  font-size: $font-size-md;
+  line-height: $line-height-tight;
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-raised;
+    }
+  }
+}
+
+.count {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  font-variant-numeric: tabular-nums;
+}

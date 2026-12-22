@@ -1,8 +1,11 @@
+import type { Currency } from '../../api/settings'
 import { MAX_QUERY_LENGTH } from '../../api/store'
+import { EURO, type Settings } from '../../settings/settingsStore'
 
 // The store's whole state lives in its URL, so a filtered list can be shared,
-// bookmarked and reached with the back button. Prices are in euros there and in
-// cents in the API.
+// bookmarked and reached with the back button. Prices there are in the currency
+// they were typed in (`currency`, euros if absent), so a limit of 50 zł stays
+// exactly that. The API gets euro cents.
 
 const MAX_PRICE_CENTS = 100_000_000
 const MAX_FILTER_VALUES = 30
@@ -10,7 +13,7 @@ const MAX_FILTER_VALUES = 30
 export const filterNames = ['type', 'platform', 'region', 'genre'] as const
 export type FilterName = (typeof filterNames)[number]
 
-export type PriceName = 'minPrice' | 'maxPrice'
+type PriceName = 'minPrice' | 'maxPrice'
 
 const sortLabels = {
   relevance: 'Best match',
@@ -35,13 +38,25 @@ export function parsePrice(text: string | null): number | null {
   return Math.min(Math.round(Number(value) * 100), MAX_PRICE_CENTS)
 }
 
+export function priceCurrency(params: URLSearchParams): string {
+  return params.get('currency') ?? EURO.code
+}
+
+// A price limit from the URL in cents of the visitor's currency. null if there is none.
+export function priceLimit(params: URLSearchParams, name: PriceName, { currency, options }: Settings): number | null {
+  const cents = parsePrice(params.get(name))
+  const typedIn = options.currencies.find((option) => option.code === priceCurrency(params))
+  if (cents === null || !typedIn) return null
+  return typedIn.code === currency.code ? cents : Math.round((cents / typedIn.rate) * currency.rate)
+}
+
 export function searchQuery(params: URLSearchParams): string {
   return (params.get('q') ?? '').replaceAll('\0', '').trim().slice(0, MAX_QUERY_LENGTH)
 }
 
 // The API request for a store URL. Values the API would refuse (from a link
 // edited by hand) are left out.
-export function toApiParams(params: URLSearchParams): URLSearchParams {
+export function toApiParams(params: URLSearchParams, currencies: Currency[]): URLSearchParams {
   const api = new URLSearchParams()
   const query = searchQuery(params)
   if (query) api.set('q', query)
@@ -49,9 +64,13 @@ export function toApiParams(params: URLSearchParams): URLSearchParams {
     const values = new Set(params.getAll(name).filter((value) => !value.includes('\0')))
     for (const value of [...values].slice(0, MAX_FILTER_VALUES)) api.append(name, value)
   }
-  for (const name of ['minPrice', 'maxPrice'] as const) {
-    const cents = parsePrice(params.get(name))
-    if (cents !== null) api.set(name, String(cents))
+  const rate = currencies.find((currency) => currency.code === priceCurrency(params))?.rate
+  const min = parsePrice(params.get('minPrice'))
+  const max = parsePrice(params.get('maxPrice'))
+  if (rate) {
+    // The euro prices that, converted and rounded as the cards show them, stay within the limits.
+    if (min !== null) api.set('minPrice', String(Math.max(0, Math.ceil((min - 0.5) / rate))))
+    if (max !== null) api.set('maxPrice', String(Math.ceil((max + 0.5) / rate) - 1))
   }
   const sort = params.get('sort')
   if (sort && sortOptions(query !== '').some((option) => option.value === sort)) api.set('sort', sort)
@@ -75,7 +94,7 @@ export function toggleFilter(params: URLSearchParams, name: FilterName, value: s
   })
 }
 
-export function setPrices(params: URLSearchParams, min: string, max: string): URLSearchParams {
+export function setPrices(params: URLSearchParams, min: string, max: string, currency: string): URLSearchParams {
   let low = parsePrice(min)
   let high = parsePrice(max)
   if (low !== null && high !== null && low > high) [low, high] = [high, low]
@@ -84,6 +103,8 @@ export function setPrices(params: URLSearchParams, min: string, max: string): UR
       if (cents === null) next.delete(name)
       else next.set(name, String(cents / 100))
     }
+    if (currency === EURO.code || (low === null && high === null)) next.delete('currency')
+    else next.set('currency', currency)
   })
 }
 
@@ -93,7 +114,7 @@ export function setSort(params: URLSearchParams, sort: string): URLSearchParams 
 
 export function clearFilters(params: URLSearchParams): URLSearchParams {
   return changed(params, (next) => {
-    for (const name of [...filterNames, 'minPrice', 'maxPrice']) next.delete(name)
+    for (const name of [...filterNames, 'minPrice', 'maxPrice', 'currency']) next.delete(name)
   })
 }
 

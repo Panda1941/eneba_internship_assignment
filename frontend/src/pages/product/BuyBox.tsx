@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { ProductDetail } from '../../api/products'
 import Price from '../../components/product/Price'
-import { formatPrice } from '../../utils/money'
+import { useFormatPrice } from '../../settings/settingsStore'
 import styles from './BuyBox.module.scss'
 import OfferActions from './OfferActions'
 import SellerRating from './SellerRating'
@@ -9,6 +9,7 @@ import StockNote from './StockNote'
 
 // The cheapest offer, ready to buy, with a way down to the others.
 function BuyBox({ product }: { product: ProductDetail }) {
+  const formatPrice = useFormatPrice()
   const [best, next] = product.offers
 
   if (!best) {

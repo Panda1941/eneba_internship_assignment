@@ -6,7 +6,9 @@ import CartPopover from '../cart/CartPopover'
 import SearchBox from '../search/SearchBox'
 import Icon from '../ui/Icon'
 import Skeleton from '../ui/Skeleton'
+import SettingsButton from '../settings/SettingsButton'
 import AccountMenu from './AccountMenu'
+import CategoriesDrawer from './CategoriesDrawer'
 import styles from './SiteHeader.module.scss'
 
 const CATEGORIES_SOURCE = '/api/home/categories'
@@ -25,6 +27,7 @@ function SiteHeader() {
         </Link>
 
         <SearchBox />
+        <SettingsButton />
 
         <div className={styles.actions}>
           <button type="button" className={styles.iconButton} aria-label="Wishlist">
@@ -37,10 +40,10 @@ function SiteHeader() {
 
       <nav className={styles.nav} aria-label="Categories">
         <div className={styles.navInner}>
-          <Link to="/store" className={styles.navLink}>
-            <Icon name="menu" />
-            All products
-          </Link>
+          <CategoriesDrawer
+            className={styles.navLink}
+            categories={state.status === 'success' ? state.data : []}
+          />
           <ul className={styles.navList}>
             {state.status === 'loading' &&
               navPlaceholderWidths.map((width, index) => (

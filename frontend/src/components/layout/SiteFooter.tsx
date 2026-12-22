@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useSettings } from '../../settings/settingsStore'
 import styles from './SiteFooter.module.scss'
 
 const REPO_URL = 'https://github.com/Panda1941/eneba_internship_assignment'
@@ -38,6 +39,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
 
 // Eneba-style footer: link columns, then locale and the legal line.
 function SiteFooter() {
+  const { currency } = useSettings()
+
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -67,9 +70,8 @@ function SiteFooter() {
             © {YEAR} Eneba-style marketplace demo, built as an internship assignment. Not affiliated
             with Eneba. No real money or game keys change hands.
           </p>
-          {/* Prices are EUR only, so this states the locale rather than offering a choice. */}
           <p className={styles.locale}>
-            English EU <span aria-hidden="true">|</span> EUR
+            English <span aria-hidden="true">|</span> {currency.code}
           </p>
         </div>
       </div>

@@ -31,6 +31,8 @@ export type StoreResult = {
 }
 
 export type Suggestions = {
+  // Searches to pick from.
+  queries: string[]
   products: ProductSummary[]
   total: number
 }
