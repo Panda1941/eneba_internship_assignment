@@ -1,8 +1,5 @@
-import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Order } from '../../api/orders'
-import { removeFromCart } from '../../cart/cartStore'
-import { finishCheckout } from '../../cart/openCheckout'
 import { ButtonLink } from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -24,10 +21,6 @@ function CheckoutSuccessPage() {
 }
 
 function Success({ order }: { order: Order }) {
-  useEffect(() => {
-    if (finishCheckout(order.id)) removeFromCart(...order.items.map((item) => item.offerId))
-  }, [order])
-
   const many = order.items.length > 1
   return (
     <main className={styles.page}>

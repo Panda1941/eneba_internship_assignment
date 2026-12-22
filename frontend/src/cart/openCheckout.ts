@@ -1,23 +1,39 @@
-// The order this tab went to pay for. When it comes back paid, its offers leave
+import type { Order } from '../api/orders'
+import { removeFromCart } from './cartStore'
+
+// The last order this browser went to pay for. Once it is paid, its offers leave
 // the cart. Remembering the order means that opening an old order's page later
-// can't empty a new cart. sessionStorage survives the visit to the payment page.
+// can't empty a new cart.
 const STORAGE_KEY = 'checkout-order'
 
 export function rememberCheckout(orderId: number) {
   try {
-    sessionStorage.setItem(STORAGE_KEY, String(orderId))
+    localStorage.setItem(STORAGE_KEY, String(orderId))
   } catch {
     // Storage is blocked; the bought items then stay in the cart.
   }
 }
 
-// True once per order.
-export function finishCheckout(orderId: number): boolean {
+export function openCheckout(): string | null {
   try {
-    if (sessionStorage.getItem(STORAGE_KEY) !== String(orderId)) return false
-    sessionStorage.removeItem(STORAGE_KEY)
-    return true
+    return localStorage.getItem(STORAGE_KEY)
   } catch {
-    return false
+    return null
+  }
+}
+
+// Call with the order's current state. A paid order empties the cart of what
+// was bought, once; a cancelled one is only forgotten.
+export function settleCheckout(order: Order) {
+  if (order.status === 'pending' || openCheckout() !== String(order.id)) return
+  forgetCheckout()
+  if (order.status === 'paid') removeFromCart(...order.items.map((item) => item.offerId))
+}
+
+export function forgetCheckout() {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Storage is blocked, so nothing was remembered.
   }
 }

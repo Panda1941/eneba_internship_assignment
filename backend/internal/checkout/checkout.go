@@ -23,6 +23,8 @@ const (
 	// sweepGrace lets a payment that started just before the deadline finish.
 	sweepGrace = 5 * time.Minute
 
+	cleanupTimeout = 5 * time.Second
+
 	maxKeysPerOrder = 50
 	// minTotalCents is the smallest card payment Stripe accepts in euros.
 	minTotalCents = 50
@@ -127,8 +129,13 @@ func (s *Service) Start(ctx context.Context, user auth.User, request Request) (S
 		return Started{}, err
 	}
 	// A buyer who came back and starts over gets the keys of the first try back.
-	if err := s.cancelPending(ctx, user.ID); err != nil {
+	paid, err := s.cancelWhere(ctx, `user_id = $1`, user.ID)
+	if err != nil {
 		return Started{}, err
+	}
+	if paid {
+		// They paid but never saw the keys, and the cart may hold the same games.
+		return Started{}, &RejectedError{Message: "Your last payment went through. Its keys are in your orders, so check there before buying again."}
 	}
 
 	expiresAt := time.Now().Add(reservationTime)
@@ -141,7 +148,10 @@ func (s *Service) Start(ctx context.Context, user auth.User, request Request) (S
 		OrderID: orderID, Email: user.Email, Method: request.Method, ExpiresAt: expiresAt, Lines: lines,
 	})
 	if err != nil {
-		return Started{}, errors.Join(fmt.Errorf("create payment: %w", err), s.release(ctx, orderID))
+		// A fresh deadline: the usual reason to get here is that ctx ran out.
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupTimeout)
+		defer cancel()
+		return Started{}, errors.Join(fmt.Errorf("create payment: %w", err), s.release(cleanup, orderID, nil))
 	}
 	saved, err := s.db.Exec(ctx, `
 		UPDATE orders SET stripe_session_id = $2, payment_url = $3
@@ -277,7 +287,7 @@ func (s *Service) Cancel(ctx context.Context, userID, orderID int64) (Order, err
 	if err != nil || order.Status != "pending" {
 		return order, err
 	}
-	if err := s.cancel(ctx, order.ID, order.sessionID); err != nil {
+	if _, err := s.cancel(ctx, order.ID, order.sessionID); err != nil {
 		return Order{}, err
 	}
 	return s.Order(ctx, userID, orderID)
@@ -304,14 +314,13 @@ func (s *Service) Sweep(ctx context.Context) error {
 	if s.payments == nil {
 		return nil
 	}
-	return s.cancelWhere(ctx, `expires_at < $1`, time.Now().Add(-sweepGrace))
+	_, err := s.cancelWhere(ctx, `expires_at < $1`, time.Now().Add(-sweepGrace))
+	return err
 }
 
-func (s *Service) cancelPending(ctx context.Context, userID int64) error {
-	return s.cancelWhere(ctx, `user_id = $1`, userID)
-}
-
-func (s *Service) cancelWhere(ctx context.Context, condition string, arg any) error {
+// cancelWhere cancels the matching pending orders. paid says that at least one
+// turned out to be paid and was completed instead.
+func (s *Service) cancelWhere(ctx context.Context, condition string, arg any) (paid bool, err error) {
 	type pendingOrder struct {
 		ID        int64
 		SessionID *string
@@ -319,45 +328,60 @@ func (s *Service) cancelWhere(ctx context.Context, condition string, arg any) er
 	rows, err := s.db.Query(ctx,
 		`SELECT id, stripe_session_id FROM orders WHERE status = 'pending' AND `+condition, arg)
 	if err != nil {
-		return fmt.Errorf("query pending orders: %w", err)
+		return false, fmt.Errorf("query pending orders: %w", err)
 	}
 	pending, err := pgx.CollectRows(rows, pgx.RowToStructByPos[pendingOrder])
 	if err != nil {
-		return fmt.Errorf("read pending orders: %w", err)
+		return false, fmt.Errorf("read pending orders: %w", err)
 	}
 	var failures []error
 	for _, order := range pending {
-		if err := s.cancel(ctx, order.ID, order.SessionID); err != nil {
+		orderPaid, err := s.cancel(ctx, order.ID, order.SessionID)
+		if err != nil {
 			failures = append(failures, fmt.Errorf("cancel order %d: %w", order.ID, err))
 		}
+		paid = paid || orderPaid
 	}
-	return errors.Join(failures...)
+	return paid, errors.Join(failures...)
 }
 
 // cancel closes the payment page before releasing the keys. In the other order
-// a buyer could pay for keys that were just sold to someone else.
-func (s *Service) cancel(ctx context.Context, orderID int64, sessionID *string) error {
+// a buyer could pay for keys that were just sold to someone else. paid says
+// that the buyer had already paid, so the order was completed instead.
+func (s *Service) cancel(ctx context.Context, orderID int64, sessionID *string) (paid bool, err error) {
 	if sessionID == nil {
-		return s.release(ctx, orderID)
+		if err := s.release(ctx, orderID, nil); err != nil {
+			return false, err
+		}
+		// Start may have saved a payment page since sessionID was read. Then the
+		// order is still pending, and that page has to be closed first.
+		err := s.db.QueryRow(ctx, `
+			SELECT stripe_session_id FROM orders WHERE id = $1 AND status = 'pending'`, orderID).Scan(&sessionID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
+		if err != nil {
+			return false, fmt.Errorf("reload order: %w", err)
+		}
 	}
 	if s.payments == nil {
-		return ErrUnavailable
+		return false, ErrUnavailable
 	}
 	expireErr := s.payments.Expire(ctx, *sessionID)
 	if expireErr == nil {
-		return s.release(ctx, orderID)
+		return false, s.release(ctx, orderID, sessionID)
 	}
 	payment, err := s.payments.Get(ctx, *sessionID)
 	if err != nil {
-		return fmt.Errorf("get payment: %w", err)
+		return false, fmt.Errorf("get payment: %w", err)
 	}
 	switch payment.State {
 	case PaymentPaid:
-		return s.complete(ctx, orderID, payment)
+		return true, s.complete(ctx, orderID, payment)
 	case PaymentExpired:
-		return s.release(ctx, orderID)
+		return false, s.release(ctx, orderID, sessionID)
 	default:
-		return fmt.Errorf("expire payment: %w", expireErr)
+		return false, fmt.Errorf("expire payment: %w", expireErr)
 	}
 }
 
@@ -373,7 +397,7 @@ func (s *Service) settle(ctx context.Context, orderID int64, sessionID string) e
 	case PaymentPaid:
 		return s.complete(ctx, orderID, payment)
 	case PaymentExpired:
-		return s.release(ctx, orderID)
+		return s.release(ctx, orderID, &sessionID)
 	default:
 		return nil
 	}
@@ -416,12 +440,14 @@ func (s *Service) complete(ctx context.Context, orderID int64, payment Payment) 
 	return nil
 }
 
-// release cancels a pending order and puts its keys back on sale.
-func (s *Service) release(ctx context.Context, orderID int64) error {
+// release cancels a pending order and puts its keys back on sale. sessionID is
+// the payment page the caller knows to be closed, or nil if there was none. If
+// the order has a different one by now, nothing happens.
+func (s *Service) release(ctx context.Context, orderID int64, sessionID *string) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		cancelled, err := tx.Exec(ctx, `
 			UPDATE orders SET status = 'cancelled', payment_url = NULL
-			WHERE id = $1 AND status = 'pending'`, orderID)
+			WHERE id = $1 AND status = 'pending' AND stripe_session_id IS NOT DISTINCT FROM $2`, orderID, sessionID)
 		if err != nil {
 			return fmt.Errorf("cancel order: %w", err)
 		}

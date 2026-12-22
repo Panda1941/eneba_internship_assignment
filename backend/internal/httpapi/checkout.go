@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -31,7 +30,11 @@ func (s *Server) handlePaymentMethods(w http.ResponseWriter, _ *http.Request) {
 
 func (s *Server) handleCheckout(w http.ResponseWriter, r *http.Request, user auth.User) {
 	var request checkout.Request
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxCheckoutBytes)).Decode(&request); err != nil {
+	body, err := readBody(w, r, maxCheckoutBytes)
+	if err == nil {
+		err = json.Unmarshal(body, &request)
+	}
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "Send a JSON object with items, method and totalCents.")
 		return
 	}
@@ -84,7 +87,7 @@ func (s *Server) handleStripeWebhook(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "STRIPE_WEBHOOK_SECRET is not set")
 		return
 	}
-	payload, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxWebhookBytes))
+	payload, err := readBody(w, r, maxWebhookBytes)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "could not read body")
 		return

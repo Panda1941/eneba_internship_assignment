@@ -9,8 +9,8 @@ import (
 )
 
 type Server struct {
-	db          *pgxpool.Pool
-	checkout    *checkout.Service
+	db       *pgxpool.Pool
+	checkout *checkout.Service
 	// Verifies that a webhook call really comes from Stripe.
 	webhookSecret string
 	corsOrigins   []string

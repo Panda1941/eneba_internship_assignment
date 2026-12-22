@@ -3,6 +3,7 @@ import { removeFromCart, useCart, type CartLine } from '../../cart/cartStore'
 import { useCartLines } from '../../cart/useCartLines'
 import CartLines from '../../components/cart/CartLines'
 import CartTotal from '../../components/cart/CartTotal'
+import OpenOrderNotice from '../../components/cart/OpenOrderNotice'
 import BlockError from '../../components/ui/BlockError'
 import Button, { ButtonLink } from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
@@ -13,10 +14,16 @@ function CartPage() {
   useDocumentTitle('Cart')
   const cart = useCart()
 
-  if (cart.length === 0) {
-    return <EmptyState icon="cart" title="Your cart is empty" message="Pick a game, compare its sellers and add the offer you like." />
-  }
-  return <FilledCart cart={cart} />
+  return (
+    <>
+      <OpenOrderNotice />
+      {cart.length === 0 ? (
+        <EmptyState icon="cart" title="Your cart is empty" message="Pick a game, compare its sellers and add the offer you like." />
+      ) : (
+        <FilledCart cart={cart} />
+      )}
+    </>
+  )
 }
 
 function FilledCart({ cart }: { cart: CartLine[] }) {

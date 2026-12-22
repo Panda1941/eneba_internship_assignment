@@ -73,9 +73,9 @@ function renderBlock(block) {
       return thinking === '' ? null : details('Thinking', thinking)
     }
     case 'tool_use':
-      return details(`Tool call: ${block.name}`, clean(truncate(JSON.stringify(block.input, null, 2))))
+      return details(`Tool call: ${block.name}`, truncate(clean(JSON.stringify(block.input, null, 2))))
     case 'tool_result':
-      return details(block.is_error ? 'Tool error' : 'Tool result', clean(truncate(toolResultText(block.content))))
+      return details(block.is_error ? 'Tool error' : 'Tool result', truncate(clean(toolResultText(block.content))))
     default:
       return null
   }

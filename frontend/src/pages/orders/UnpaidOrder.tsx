@@ -35,7 +35,7 @@ function UnpaidOrder({ order, reload }: UnpaidOrderProps) {
     return (
       <main className={styles.page}>
         <h1>This order was cancelled</h1>
-        <p className={styles.note}>It wasn't paid, so you weren't charged and its keys went back on sale.</p>
+        <p className={styles.note}>It wasn't paid in time or was given up, so its keys went back on sale.</p>
         <div className={styles.actions}>
           <ButtonLink to="/cart">Back to cart</ButtonLink>
         </div>

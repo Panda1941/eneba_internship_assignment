@@ -142,7 +142,7 @@ All but the first and last need a signed-in user. Someone else's order answers 4
 
 - **Three things can complete an order:** the webhook, the buyer's return to `/checkout/success`, and the sweeper. All ask Stripe for the real state and go through one function that locks the order row, so doing it twice changes nothing.
 - **Cancelling closes the Stripe page before releasing the keys.** The other way round, a buyer could pay for a key that was just sold to someone else.
-- **Going back from Stripe,** with its link or the browser's button, lands on `/checkout?cancelled=<id>`, which cancels that order first. Otherwise the buyer's own reservation could make the last key look sold out.
+- **Going back from Stripe,** with its link or the browser's button, lands on `/checkout?cancelled=<id>`, which cancels that order first. Otherwise the buyer's own reservation could make the last key look sold out. A buyer who just closes the payment tab gets a notice in the cart that links to the unpaid order.
 - **Webhook on Railway:** add an endpoint for `https://<api>/api/stripe/webhook` in the Stripe dashboard with the events `checkout.session.completed` and `checkout.session.expired`, and set its secret as `STRIPE_WEBHOOK_SECRET`.
 - **Known limitations:** no refunds or key replacement from the UI, no emails, and no limit on how often one account can start a checkout.
 

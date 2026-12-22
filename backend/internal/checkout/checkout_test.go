@@ -210,6 +210,33 @@ func TestPaidJustBeforeCancelling(t *testing.T) {
 	}
 }
 
+func TestStartingAgainAfterPaying(t *testing.T) {
+	f := setup(t)
+	id, session := f.start(f.buyer, 1)
+	f.payments.states[session] = PaymentPaid
+	var rejected *RejectedError
+	if _, err := f.service.Start(t.Context(), f.buyer, f.cart(1)); !errors.As(err, &rejected) {
+		t.Errorf("Start after paying: %v, want RejectedError instead of a second payment", err)
+	}
+	if order, _ := f.service.Order(t.Context(), f.buyer.ID, id); order.Status != "paid" {
+		t.Errorf("order is %s, want paid", order.Status)
+	}
+	f.wantKeys(2, 0, 1)
+}
+
+// Another request read the order before its payment page was saved.
+func TestCancelWithOutdatedSession(t *testing.T) {
+	f := setup(t)
+	id, session := f.start(f.buyer, 1)
+	if _, err := f.service.cancel(t.Context(), id, nil); err != nil {
+		t.Fatal(err)
+	}
+	f.wantKeys(3, 0, 0)
+	if f.payments.states[session] != PaymentExpired {
+		t.Error("the keys are back on sale but the payment page can still be paid")
+	}
+}
+
 func TestSweep(t *testing.T) {
 	f := setup(t)
 	unpaid, _ := f.start(f.buyer, 1)

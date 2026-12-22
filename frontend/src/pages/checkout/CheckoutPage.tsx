@@ -5,10 +5,11 @@ import { ApiError } from '../../api/client'
 import { cancelOrder } from '../../api/orders'
 import { withToken } from '../../auth/authStore'
 import { removeFromCart, useCart, type CartLine } from '../../cart/cartStore'
-import { rememberCheckout } from '../../cart/openCheckout'
+import { rememberCheckout, settleCheckout } from '../../cart/openCheckout'
 import { useCartLines } from '../../cart/useCartLines'
 import CartLines from '../../components/cart/CartLines'
 import CartTotal from '../../components/cart/CartTotal'
+import OpenOrderNotice from '../../components/cart/OpenOrderNotice'
 import BlockError from '../../components/ui/BlockError'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
@@ -25,10 +26,16 @@ function CheckoutPage() {
   const cancelled = params.get('cancelled')
 
   if (cancelled) return <CancelledPayment orderId={cancelled} />
-  if (cart.length === 0) {
-    return <EmptyState icon="cart" title="Your cart is empty" message="Add an offer to your cart before paying." />
-  }
-  return <Checkout cart={cart} />
+  return (
+    <>
+      <OpenOrderNotice />
+      {cart.length === 0 ? (
+        <EmptyState icon="cart" title="Your cart is empty" message="Add an offer to your cart before paying." />
+      ) : (
+        <Checkout cart={cart} />
+      )}
+    </>
+  )
 }
 
 // The buyer came back from the payment page without paying. Their keys go back
@@ -41,11 +48,12 @@ function CancelledPayment({ orderId }: { orderId: string }) {
     withToken((token) => cancelOrder(orderId, token)).then(
       (order) => {
         if (left) return
+        settleCheckout(order)
         const next = order.status === 'paid' ? `/checkout/success?order=${order.id}` : '/checkout'
         void navigate(next, { replace: true })
       },
       () => {
-        // Starting the next checkout cancels this order too, so nothing is stuck.
+        // OpenOrderNotice then points to the order, which can be cancelled there.
         if (!left) void navigate('/checkout', { replace: true })
       },
     )
