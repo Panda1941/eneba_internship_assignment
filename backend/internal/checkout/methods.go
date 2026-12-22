@@ -24,14 +24,4 @@ var Methods = []Method{
 		Description: "Pay now or later, depending on your country",
 		TestHint:    "Klarna's own test page asks for a phone number, any 6-digit code and a made-up name and address. A card is quicker.",
 	},
-	{
-		ID: "bancontact", Name: "Bancontact",
-		Description: "For bank accounts in Belgium",
-		TestHint:    "Stripe opens a test page where you choose whether the payment succeeds.",
-	},
-	{
-		ID: "eps", Name: "EPS",
-		Description: "For bank accounts in Austria",
-		TestHint:    "Stripe opens a test page where you choose whether the payment succeeds.",
-	},
 }
