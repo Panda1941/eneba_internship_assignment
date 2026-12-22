@@ -207,7 +207,7 @@ All but the first and last need a signed-in user. Someone else's order answers 4
 | 2026-12-22 | The search panel, categories drawer, filter boxes and store header follow eneba.com. Product cards and the removable filter tags stay our own. | Paul compared both side by side and picked these. |
 | 2026-12-22 | Payment on Stripe's hosted page, in our colors, instead of card fields inside our own page. | Paul's choice: less code, and card data never touches this site. The checkout page before it follows eneba.com. |
 | 2026-12-22 | The buyer picks the method on our page, and the Stripe session allows only that one. | Matches eneba.com, and every radio button does something real. |
-| 2026-12-22 | Only payment methods that confirm at once (card, Klarna, Bancontact, EPS). | With a slow one, such as a SEPA debit, money could arrive days after the reservation ran out. |
+| 2026-12-22 | Only card and Klarna. Any method added later must confirm at once. | Bancontact and EPS worked but only serve Belgium and Austria. With a slow method, such as a SEPA debit, money could arrive days after the reservation ran out. |
 | 2026-12-22 | One pending order per user, enforced by a unique index. A new checkout cancels the previous one. | Otherwise one account could reserve the whole stock without paying. |
 | 2026-12-22 | No service fee, unlike eneba.com. | It would only make the price less honest. |
 | 2026-12-22 | The API refuses to start with a live Stripe key. | The keys are made up, so it must never take real money. |
