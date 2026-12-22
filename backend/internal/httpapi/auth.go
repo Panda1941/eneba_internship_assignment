@@ -16,9 +16,9 @@ import (
 const (
 	// maxCredentialsBytes is far above any valid email and password.
 	maxCredentialsBytes = 4 << 10
-	// credentialsTimeout stops a client from holding a connection open by
-	// sending its request body very slowly.
-	credentialsTimeout = 10 * time.Second
+	// bodyTimeout stops a client from holding a connection open by sending its
+	// request body very slowly.
+	bodyTimeout = 10 * time.Second
 )
 
 type credentials struct {
@@ -115,16 +115,7 @@ func bearerToken(r *http.Request) string {
 }
 
 func readCredentials(w http.ResponseWriter, r *http.Request) (credentials, bool) {
-	conn := http.NewResponseController(w)
-	if err := conn.SetReadDeadline(time.Now().Add(credentialsTimeout)); err != nil {
-		slog.Error("set read deadline", "error", err)
-	}
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxCredentialsBytes))
-	if err == nil {
-		// Only once the whole body is in: left running, the deadline would cancel
-		// a slow request, and cleared early, the server would wait for the rest.
-		err = conn.SetReadDeadline(time.Time{})
-	}
+	body, err := readBody(w, r, maxCredentialsBytes)
 	var input credentials
 	if err == nil {
 		err = json.Unmarshal(body, &input)
@@ -134,6 +125,20 @@ func readCredentials(w http.ResponseWriter, r *http.Request) (credentials, bool)
 		return credentials{}, false
 	}
 	return input, true
+}
+
+func readBody(w http.ResponseWriter, r *http.Request, maxBytes int64) ([]byte, error) {
+	conn := http.NewResponseController(w)
+	if err := conn.SetReadDeadline(time.Now().Add(bodyTimeout)); err != nil {
+		slog.Error("set read deadline", "error", err)
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBytes))
+	if err == nil {
+		// Only once the whole body is in: left running, the deadline would cancel
+		// a slow request, and cleared early, the server would wait for the rest.
+		err = conn.SetReadDeadline(time.Time{})
+	}
+	return body, err
 }
 
 func serverError(w http.ResponseWriter, r *http.Request, action string, err error) {

@@ -1,0 +1,166 @@
+@use 'tokens' as *;
+
+$cover-width: 90px;
+$cover-width-sm: 60px;
+$button-width: 60px;
+$key-blur: 6px;
+
+.meta {
+  color: $color-text-light;
+  font-size: $font-size-sm;
+
+  strong {
+    color: $color-text;
+  }
+}
+
+.products {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-top: $space-md;
+}
+
+.product {
+  display: grid;
+  grid-template-columns: $cover-width minmax(0, 1fr);
+  align-items: start;
+  gap: $space-md;
+  padding: $space-md;
+  background: $color-bg-surface;
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: $cover-width-sm minmax(0, 1fr);
+    gap: $space-sm;
+    padding: $space-sm;
+  }
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: $color-bg-deep;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2xs;
+}
+
+.seller {
+  color: $color-text-light;
+  @include text-caption;
+}
+
+.name {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+
+  a {
+    @include can-hover {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.price {
+  color: $color-text-soft;
+  font-size: $font-size-sm;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  margin-top: $space-2xs;
+  padding-left: $space-sm;
+  background: $color-bg-deep;
+
+  > svg {
+    flex-shrink: 0;
+    color: $color-primary;
+
+    @include below($breakpoint-sm) {
+      display: none;
+    }
+  }
+
+  code {
+    flex: 1;
+    min-width: 0;
+    padding-block: $space-xs;
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+
+    // The code gets its own line, with the buttons below it.
+    @include below($breakpoint-sm) {
+      flex-basis: 100%;
+      padding-bottom: 0;
+    }
+  }
+
+  @include below($breakpoint-sm) {
+    flex-wrap: wrap;
+    row-gap: 0;
+
+    button {
+      min-height: $control-height;
+      padding-inline: 0;
+    }
+  }
+
+  button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: stretch;
+    justify-content: center;
+    gap: $space-2xs;
+    min-width: $button-width;
+    padding-inline: $space-xs;
+    border: none;
+    background: none;
+    color: $color-primary;
+    @include text-label;
+
+    @include can-hover {
+      &:hover {
+        color: $color-primary-hover;
+      }
+    }
+  }
+}
+
+.hidden {
+  filter: blur($key-blur);
+  user-select: none;
+}
+
+.guide {
+  margin-top: $space-xs;
+  color: $color-text-light;
+  font-size: $font-size-sm;
+
+  summary {
+    width: fit-content;
+    color: $color-text;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+  }
+
+  p,
+  ol {
+    margin-top: $space-xs;
+  }
+
+  ol {
+    padding-left: $space-md;
+    list-style: decimal;
+  }
+}

@@ -4,7 +4,7 @@ import Price from '../../components/product/Price'
 import OfferActions from './OfferActions'
 import styles from './OfferList.module.scss'
 import SellerRating from './SellerRating'
-import StockNote from './StockNote'
+import StockNote from '../../components/product/StockNote'
 
 type Sort = 'price' | 'rating'
 

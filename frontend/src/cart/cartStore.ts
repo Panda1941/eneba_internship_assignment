@@ -92,6 +92,12 @@ export function setCartQuantity(offerId: number, quantity: number) {
   update(lines.map((line) => (line.offerId === offerId ? { offerId, quantity } : line)))
 }
 
-export function removeFromCart(offerId: number) {
-  update(lines.filter((line) => line.offerId !== offerId))
+// Same game and quantity from another seller, in the same place in the cart.
+export function switchOffer(from: number, to: number) {
+  if (lines.some((line) => line.offerId === to)) return removeFromCart(from)
+  update(lines.map((line) => (line.offerId === from ? { ...line, offerId: to } : line)))
+}
+
+export function removeFromCart(...offerIds: number[]) {
+  update(lines.filter((line) => !offerIds.includes(line.offerId)))
 }

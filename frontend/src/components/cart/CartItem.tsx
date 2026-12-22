@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import type { CartOffer } from '../../api/offers'
 import { setCartQuantity } from '../../cart/cartStore'
+import StockNote from '../product/StockNote'
+import Button from '../ui/Button'
 import Icon from '../ui/Icon'
 import { useActivates, useFormatPrice, useSettings } from '../../settings/settingsStore'
 import styles from './CartItem.module.scss'
@@ -12,11 +14,12 @@ type CartItemProps = {
   quantity: number
   compact: boolean
   onRemove: () => void
+  onSwitch: (offerId: number) => void
 }
 
-function CartItem({ offer, wanted, quantity, compact, onRemove }: CartItemProps) {
+function CartItem({ offer, wanted, quantity, compact, onRemove, onSwitch }: CartItemProps) {
   const formatPrice = useFormatPrice()
-  const { product, seller, stock } = offer
+  const { product, seller, stock, alternative } = offer
   const soldOut = stock === 0
   const activates = useActivates(product.region)
   const { country } = useSettings()
@@ -34,8 +37,18 @@ function CartItem({ offer, wanted, quantity, compact, onRemove }: CartItemProps)
         {activates === false && (
           <p className={styles.warning}>This key won't activate in your country ({country?.name}).</p>
         )}
-        {soldOut && <p className={styles.warning}>Sold out. Remove it or pick another seller.</p>}
+        {soldOut && (
+          <p className={styles.warning}>
+            {alternative ? `Sold out at ${seller.name}.` : 'Sold out. Remove it from your cart.'}
+          </p>
+        )}
+        {soldOut && alternative && (
+          <Button variant="outline" className={styles.switch} onClick={() => onSwitch(alternative.id)}>
+            Switch to {alternative.sellerName}, {formatPrice(alternative.priceCents)}
+          </Button>
+        )}
         {!soldOut && wanted > stock && <p className={styles.warning}>Only {stock} left, so we lowered the quantity.</p>}
+        {!soldOut && wanted <= stock && <StockNote stock={stock} onlyLow />}
       </div>
       <button type="button" className={styles.remove} aria-label={`Remove ${product.name} from ${seller.name}`} onClick={onRemove}>
         <Icon name="trash" size={20} />

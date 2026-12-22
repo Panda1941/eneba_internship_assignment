@@ -1,12 +1,17 @@
 import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import CheckoutHeader from './components/layout/CheckoutHeader'
+import RequireUser from './auth/RequireUser'
+import CheckoutHeader, { type CheckoutStep } from './components/layout/CheckoutHeader'
 import SiteFooter from './components/layout/SiteFooter'
 import SiteHeader from './components/layout/SiteHeader'
 import AuthPage from './pages/auth/AuthPage'
 import CartPage from './pages/cart/CartPage'
+import CheckoutPage from './pages/checkout/CheckoutPage'
 import HomePage from './pages/home/HomePage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
+import CheckoutSuccessPage from './pages/orders/CheckoutSuccessPage'
+import OrderPage from './pages/orders/OrderPage'
+import OrdersPage from './pages/orders/OrdersPage'
 import ProductPage from './pages/product/ProductPage'
 import StorePage from './pages/store/StorePage'
 
@@ -23,10 +28,10 @@ function StoreLayout() {
 
 // From the cart on, the header shows the purchase steps instead of search and
 // categories, as on eneba.com.
-function CheckoutLayout() {
+function CheckoutLayout({ step }: { step: CheckoutStep }) {
   return (
     <>
-      <CheckoutHeader />
+      <CheckoutHeader current={step} />
       <Outlet />
       <SiteFooter />
       <ScrollRestoration />
@@ -51,12 +56,32 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/store', element: <StorePage /> },
       { path: '/products/:slug', element: <ProductPage /> },
+      {
+        element: <RequireUser />,
+        children: [
+          { path: '/orders', element: <OrdersPage /> },
+          { path: '/orders/:id', element: <OrderPage /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
   {
-    element: <CheckoutLayout />,
+    element: <CheckoutLayout step={0} />,
     children: [{ path: '/cart', element: <CartPage /> }],
+  },
+  {
+    element: <RequireUser />,
+    children: [
+      {
+        element: <CheckoutLayout step={1} />,
+        children: [{ path: '/checkout', element: <CheckoutPage /> }],
+      },
+      {
+        element: <CheckoutLayout step={2} />,
+        children: [{ path: '/checkout/success', element: <CheckoutSuccessPage /> }],
+      },
+    ],
   },
   {
     element: <AuthLayout />,

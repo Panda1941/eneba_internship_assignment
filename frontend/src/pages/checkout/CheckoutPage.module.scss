@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+
+// Measured from eneba.com's payment page.
+$content-width: 1000px;
+$summary-width: 445px;
+
+.page {
+  --container-width: #{$content-width};
+
+  @include container;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) $summary-width;
+  align-items: start;
+  gap: $space-lg;
+  padding-block: $space-xl $space-3xl;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: $space-md $space-xl;
+  }
+}
+
+.summary {
+  padding: $space-lg;
+  background: $color-bg-surface;
+
+  @include below($breakpoint-sm) {
+    padding: $space-md;
+  }
+}
+
+.lines {
+  margin-bottom: $space-lg;
+}
+
+.error {
+  margin-top: $space-md;
+  color: $color-primary;
+  @include text-label;
+}
+
+.pay {
+  width: 100%;
+  margin-block: $space-md $space-sm;
+}
+
+.note {
+  color: $color-text-light;
+  font-size: $font-size-xs;
+
+  & + & {
+    margin-top: $space-xs;
+  }
+}

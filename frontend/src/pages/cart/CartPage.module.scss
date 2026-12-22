@@ -29,10 +29,11 @@ $summary-width: 355px;
 
 .checkout {
   width: 100%;
+  margin-bottom: $space-md;
 }
 
 .note {
-  margin-block: $space-xs $space-md;
-  color: $color-text-soft;
+  margin-top: $space-sm;
+  color: $color-text-light;
   font-size: $font-size-xs;
 }

@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import logoUrl from '../../assets/eneba-logo.svg'
+import Icon from '../ui/Icon'
 import styles from './CheckoutHeader.module.scss'
 
 const steps = ['Cart', 'Payment', 'Get your key']
-// Only the cart exists so far; the payment page will pass its own step.
-const CURRENT_STEP = 0
 
-function CheckoutHeader() {
+export type CheckoutStep = 0 | 1 | 2
+
+function CheckoutHeader({ current }: { current: CheckoutStep }) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -17,11 +18,11 @@ function CheckoutHeader() {
           {steps.map((step, index) => (
             <li
               key={step}
-              className={[styles.step, index === CURRENT_STEP && styles.current].filter(Boolean).join(' ')}
-              aria-current={index === CURRENT_STEP ? 'step' : undefined}
+              className={[styles.step, index === current && styles.current, index < current && styles.done].filter(Boolean).join(' ')}
+              aria-current={index === current ? 'step' : undefined}
             >
               <span className={styles.number} aria-hidden="true">
-                {index + 1}
+                {index < current ? <Icon name="check" size={14} /> : index + 1}
               </span>
               {step}
             </li>

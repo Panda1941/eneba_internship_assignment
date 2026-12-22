@@ -45,9 +45,12 @@ function CartSummary({ cart }: { cart: CartLine[] }) {
         <CartLines lines={lines} onRemove={remove} compact />
       </div>
       <CartTotal count={count} totalCents={totalCents} loading={loading} />
-      <ButtonLink to="/cart" className={styles.view}>
-        View cart
-      </ButtonLink>
+      <div className={styles.actions}>
+        <ButtonLink to="/cart" variant="outline">
+          View cart
+        </ButtonLink>
+        {count > 0 && <ButtonLink to="/checkout">Checkout now</ButtonLink>}
+      </div>
     </>
   )
 }

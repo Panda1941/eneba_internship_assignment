@@ -10,6 +10,8 @@ const transcriptsDir =
   join(homedir(), '.claude', 'projects', repoRoot.replace(/[^a-zA-Z0-9]/g, '-'))
 
 const TOOL_TEXT_LIMIT = 6000
+// Stripe keys and webhook secrets, and passwords inside database URLs.
+const SECRET_PATTERN = /\b(?:[sr]k_(?:test|live)_|whsec_)[A-Za-z0-9]{10,}|(?<=:\/\/[^\s:@/]+:)(?!eneba@)[^\s:@/]+(?=@)/g
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
 
 function readJsonLines(path) {
@@ -28,6 +30,7 @@ function readJsonLines(path) {
 function clean(text) {
   return text
     .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, '')
+    .replace(SECRET_PATTERN, '[secret redacted]')
     .replace(EMAIL_PATTERN, '[email redacted]')
     .trim()
 }
@@ -70,9 +73,9 @@ function renderBlock(block) {
       return thinking === '' ? null : details('Thinking', thinking)
     }
     case 'tool_use':
-      return details(`Tool call: ${block.name}`, clean(truncate(JSON.stringify(block.input, null, 2))))
+      return details(`Tool call: ${block.name}`, truncate(clean(JSON.stringify(block.input, null, 2))))
     case 'tool_result':
-      return details(block.is_error ? 'Tool error' : 'Tool result', clean(truncate(toolResultText(block.content))))
+      return details(block.is_error ? 'Tool error' : 'Tool result', truncate(clean(toolResultText(block.content))))
     default:
       return null
   }

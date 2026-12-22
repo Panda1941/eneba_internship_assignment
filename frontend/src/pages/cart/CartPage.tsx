@@ -3,8 +3,9 @@ import { removeFromCart, useCart, type CartLine } from '../../cart/cartStore'
 import { useCartLines } from '../../cart/useCartLines'
 import CartLines from '../../components/cart/CartLines'
 import CartTotal from '../../components/cart/CartTotal'
+import OpenOrderNotice from '../../components/cart/OpenOrderNotice'
 import BlockError from '../../components/ui/BlockError'
-import Button from '../../components/ui/Button'
+import Button, { ButtonLink } from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import styles from './CartPage.module.scss'
@@ -13,10 +14,16 @@ function CartPage() {
   useDocumentTitle('Cart')
   const cart = useCart()
 
-  if (cart.length === 0) {
-    return <EmptyState icon="cart" title="Your cart is empty" message="Pick a game, compare its sellers and add the offer you like." />
-  }
-  return <FilledCart cart={cart} />
+  return (
+    <>
+      <OpenOrderNotice />
+      {cart.length === 0 ? (
+        <EmptyState icon="cart" title="Your cart is empty" message="Pick a game, compare its sellers and add the offer you like." />
+      ) : (
+        <FilledCart cart={cart} />
+      )}
+    </>
+  )
 }
 
 function FilledCart({ cart }: { cart: CartLine[] }) {
@@ -50,14 +57,17 @@ function FilledCart({ cart }: { cart: CartLine[] }) {
         <h2 className={styles.title} id="summary-title">
           Summary
         </h2>
-        {/* Enabled together with the checkout feature. */}
-        <Button className={styles.checkout} disabled aria-describedby="checkout-note">
-          Proceed to payment
-        </Button>
-        <p className={styles.note} id="checkout-note">
-          Checkout isn't available yet. Your cart is saved in this browser.
-        </p>
+        {count > 0 ? (
+          <ButtonLink to="/checkout" className={styles.checkout}>
+            Proceed to payment
+          </ButtonLink>
+        ) : (
+          <Button className={styles.checkout} disabled>
+            Proceed to payment
+          </Button>
+        )}
         <CartTotal count={count} totalCents={totalCents} loading={loading} />
+        <p className={styles.note}>Your cart doesn't hold keys. We hold them for you once you continue to payment.</p>
       </section>
     </main>
   )

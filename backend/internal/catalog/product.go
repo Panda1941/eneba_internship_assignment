@@ -86,7 +86,7 @@ func ProductBySlug(ctx context.Context, db Querier, slug string) (ProductDetail,
 	p.PlatformLabel = PlatformLabel(p.Platform)
 	p.RegionLabel = RegionLabel(p.Region)
 	p.TypeLabel = TypeLabel(p.Type)
-	p.Activation = activationFor(p.Platform, p.Region, p.Type)
+	p.Activation = ActivationFor(p.Platform, p.Region, p.Type)
 
 	if p.Screenshots, err = screenshots(ctx, db, p.ID); err != nil {
 		return ProductDetail{}, err
@@ -156,6 +156,15 @@ func RelatedProducts(ctx context.Context, db Querier, slug string, limit int) ([
 type CartOffer struct {
 	Offer
 	Product ProductSummary `json:"product"`
+	// Alternative is the cheapest other seller with stock, for when this one
+	// sells out. Offers that were asked for too are already in the cart.
+	Alternative *AlternativeOffer `json:"alternative"`
+}
+
+type AlternativeOffer struct {
+	ID         int64  `json:"id"`
+	SellerName string `json:"sellerName"`
+	PriceCents int    `json:"priceCents"`
 }
 
 // OffersByID returns the current price and stock of the given offers. Offers
@@ -164,10 +173,20 @@ func OffersByID(ctx context.Context, db Querier, ids []int64) ([]CartOffer, erro
 	rows, err := db.Query(ctx, `
 		SELECT o.id, s.id, s.name, s.rating, o.price_cents,
 		       (SELECT count(*) FROM keys k WHERE k.offer_id = o.id AND k.status = 'available'),
-		       p.id, p.slug, p.name, p.image_url, p.platform, p.region, p.type, p.msrp_cents
+		       p.id, p.slug, p.name, p.image_url, p.platform, p.region, p.type, p.msrp_cents,
+		       alt.id, alt.name, alt.price_cents
 		FROM offers o
 		JOIN sellers s ON s.id = o.seller_id
 		JOIN products p ON p.id = o.product_id
+		LEFT JOIN LATERAL (
+			SELECT o2.id, s2.name, o2.price_cents
+			FROM offers o2
+			JOIN sellers s2 ON s2.id = o2.seller_id
+			WHERE o2.product_id = o.product_id AND o2.id <> ALL($1)
+			  AND EXISTS (SELECT FROM keys k WHERE k.offer_id = o2.id AND k.status = 'available')
+			ORDER BY o2.price_cents, s2.rating DESC, o2.id
+			LIMIT 1
+		) alt ON true
 		WHERE o.id = ANY($1)
 		ORDER BY o.id`, ids)
 	if err != nil {
@@ -176,8 +195,15 @@ func OffersByID(ctx context.Context, db Querier, ids []int64) ([]CartOffer, erro
 	offers, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (CartOffer, error) {
 		var o CartOffer
 		p := &o.Product
+		var altID *int64
+		var altSeller *string
+		var altPrice *int
 		err := row.Scan(&o.ID, &o.Seller.ID, &o.Seller.Name, &o.Seller.Rating, &o.PriceCents, &o.Stock,
-			&p.ID, &p.Slug, &p.Name, &p.ImageURL, &p.Platform, &p.Region, &p.Type, &p.MSRPCents)
+			&p.ID, &p.Slug, &p.Name, &p.ImageURL, &p.Platform, &p.Region, &p.Type, &p.MSRPCents,
+			&altID, &altSeller, &altPrice)
+		if altID != nil {
+			o.Alternative = &AlternativeOffer{ID: *altID, SellerName: *altSeller, PriceCents: *altPrice}
+		}
 		p.PriceCents = o.PriceCents
 		p.PlatformLabel = PlatformLabel(p.Platform)
 		p.RegionLabel = RegionLabel(p.Region)

@@ -118,3 +118,30 @@ func TestOffersByID(t *testing.T) {
 		t.Errorf("sold-out offer = %+v, want stock 0", got[1])
 	}
 }
+
+func TestOffersByIDAlternative(t *testing.T) {
+	tx := beginTx(t)
+	product := insertProduct(t, tx, "a", "steam", "global", "game", nil, nil)
+	soldOut := insertOffer(t, tx, product, insertSeller(t, tx, "sold out"), 500, 0)
+	insertOffer(t, tx, product, insertSeller(t, tx, "cheaper but empty"), 510, 0)
+	inCart := insertOffer(t, tx, product, insertSeller(t, tx, "in the cart"), 520, 1)
+	next := insertOffer(t, tx, product, insertSeller(t, tx, "next"), 600, 1)
+
+	for _, test := range []struct {
+		ids  []int64
+		want *int64
+	}{
+		{[]int64{soldOut}, &inCart},
+		{[]int64{soldOut, inCart}, &next},
+		{[]int64{soldOut, inCart, next}, nil},
+	} {
+		got, err := OffersByID(t.Context(), tx, test.ids)
+		if err != nil {
+			t.Fatal(err)
+		}
+		alternative := got[0].Alternative
+		if (alternative == nil) != (test.want == nil) || alternative != nil && alternative.ID != *test.want {
+			t.Errorf("ids %v: alternative = %+v, want id %v", test.ids, alternative, test.want)
+		}
+	}
+}

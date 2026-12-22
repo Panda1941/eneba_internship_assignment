@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { switchOffer } from '../../cart/cartStore'
 import type { LoadedCartLine } from '../../cart/useCartLines'
 import Button from '../ui/Button'
 import Skeleton from '../ui/Skeleton'
@@ -12,8 +14,16 @@ type CartLinesProps = {
 }
 
 function CartLines({ lines, onRemove, compact = false }: CartLinesProps) {
+  const listRef = useRef<HTMLUListElement>(null)
+
+  function switchTo(from: number, to: number) {
+    // The button is about to go; keep keyboard focus in the list.
+    listRef.current?.focus()
+    switchOffer(from, to)
+  }
+
   return (
-    <ul className={styles.lines}>
+    <ul className={styles.lines} ref={listRef} tabIndex={-1}>
       {lines.map(({ offerId, offer, gone, quantity, available }) => (
         <li key={offerId}>
           {offer && (
@@ -23,6 +33,7 @@ function CartLines({ lines, onRemove, compact = false }: CartLinesProps) {
               quantity={available}
               compact={compact}
               onRemove={() => onRemove(offerId)}
+              onSwitch={(to) => switchTo(offerId, to)}
             />
           )}
           {gone && (
