@@ -31,6 +31,7 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [x] Product page
 - [x] Authentication (email and password)
 - [x] Checkout (Stripe test payment, key delivery, order history)
+- [x] Wishlist (heart on the product page, `/wishlist`)
 - [ ] Eneba styling (design tokens done)
 - [ ] Deployment on Railway
 
@@ -51,6 +52,7 @@ orders       id, user_id, status (pending/paid/cancelled), total_cents, stripe_s
              expires_at, paid_at, payment_url                      (one pending order per user)
 order_items  id, order_id, offer_id, price_cents (price at purchase), key_id (unique)
 product_images  id, product_id, image_url, thumb_url, position  (unique product + position)
+wishlist_items  user_id, product_id, created_at                 (primary key user + product)
 banners      id, title, image_url, image_narrow_url, link_url, position, active
 ```
 
@@ -146,6 +148,17 @@ All but the first and last need a signed-in user. Someone else's order answers 4
 - **Webhook on Railway:** add an endpoint for `https://<api>/api/stripe/webhook` in the Stripe dashboard with the events `checkout.session.completed` and `checkout.session.expired`, and set its secret as `STRIPE_WEBHOOK_SECRET`.
 - **Known limitations:** no refunds or key replacement from the UI, no emails, and no limit on how often one account can start a checkout.
 
+## Wishlist API
+
+| Endpoint | Does |
+|---|---|
+| `GET /api/products/{slug}/wishlist` | How many users wishlisted the product, and whether the asking user did. Works for guests. |
+| `PUT /api/products/{slug}/wishlist` | Adds the product for the signed-in user. Answers with the new status. |
+| `DELETE /api/products/{slug}/wishlist` | Removes it. Answers with the new status. |
+| `GET /api/wishlist` | The signed-in user's products, last added first. Sold-out ones have `priceCents: null`. |
+
+Adding or removing twice changes nothing. A guest who clicks the heart goes to the login page and back.
+
 ## Decisions
 
 | Date | Decision | Why |
@@ -215,3 +228,7 @@ All but the first and last need a signed-in user. Someone else's order answers 4
 | 2026-12-22 | The AI log export removes Stripe secrets and database passwords. | The logs are public, and a tool result could print one. |
 | 2026-12-22 | The cart doesn't reserve keys; pressing Continue at checkout does. The cart says so, warns at low stock and offers another seller when one sells out. | Holding keys per cart would let people who never buy, or a script filling guest carts, make the store look sold out. |
 | 2026-12-22 | Bought keys are blurred until the buyer clicks Show, and the blurred text is a stand-in. | Stops leaks in screenshots and streams. A blurred real key can sometimes be recovered from a picture. |
+| 2026-12-22 | The wishlist is stored per account, and the product page shows its count to everyone. The account menu links to it. Replaces the two earlier decisions that left wishlists out. | It is backed by real data now. |
+| 2026-12-22 | Wishlist counts are counted from `wishlist_items`, not kept in a column on `products`. | One source, so the number can't drift. An index on `product_id` keeps it cheap. |
+| 2026-12-22 | The seed gives its 25 demo buyers wishlists. | Like the seeded orders behind best sellers: without them every count would be 0. |
+| 2026-12-22 | No recommendations or "most wishlisted" list yet, and no "Notification settings" button. | The brief doesn't ask for recommendations, and we send no notifications. The data for a "most wishlisted" block is there. |

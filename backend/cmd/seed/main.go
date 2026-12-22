@@ -1,5 +1,5 @@
 // Command seed fills the database with demo sellers, products, offers, keys,
-// paid orders (so best sellers has data) and homepage banners.
+// paid orders (so best sellers has data), wishlists and homepage banners.
 //
 //	go run ./cmd/seed          # seeds an empty database, does nothing otherwise
 //	go run ./cmd/seed -reset   # deletes all marketplace data first, users and orders included (local only)
@@ -26,6 +26,8 @@ import (
 const (
 	buyerCount = 25
 	orderCount = 120
+	// wishlistPicks is per buyer; picking the same product twice counts once.
+	wishlistPicks = 15
 
 	screenshotBase = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/"
 )
@@ -60,7 +62,7 @@ func run(reset bool) error {
 
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if reset {
-			if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, sessions, users, keys, offers, product_images, products, search_vocabulary, sellers RESTART IDENTITY`); err != nil {
+			if _, err := tx.Exec(ctx, `TRUNCATE banners, wishlist_items, order_items, orders, sessions, users, keys, offers, product_images, products, search_vocabulary, sellers RESTART IDENTITY`); err != nil {
 				return fmt.Errorf("truncate tables: %w", err)
 			}
 		} else {
@@ -119,6 +121,9 @@ func (s *seeder) seed(ctx context.Context) error {
 		return err
 	}
 	if err := s.insertBanners(ctx); err != nil {
+		return err
+	}
+	if err := s.insertWishlists(ctx, products); err != nil {
 		return err
 	}
 
@@ -342,6 +347,35 @@ func (s *seeder) insertBanners(ctx context.Context) error {
 			i+1)
 		if err != nil {
 			return fmt.Errorf("insert banner %s: %w", b.title, err)
+		}
+	}
+	return nil
+}
+
+// insertWishlists puts products on the seed buyers' wishlists. Popular ones are
+// picked more often, so the counts differ between products.
+func (s *seeder) insertWishlists(ctx context.Context, products []product) error {
+	rows, err := s.tx.Query(ctx, `SELECT id FROM users WHERE email LIKE '%@seed.invalid' ORDER BY id`)
+	if err != nil {
+		return fmt.Errorf("query seed buyers: %w", err)
+	}
+	userIDs, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	if err != nil {
+		return fmt.Errorf("read seed buyers: %w", err)
+	}
+	totalWeight := 0
+	for _, p := range products {
+		totalWeight += p.popularity
+	}
+	for _, userID := range userIDs {
+		for range wishlistPicks {
+			_, err := s.tx.Exec(ctx, `
+				INSERT INTO wishlist_items (user_id, product_id) VALUES ($1, $2)
+				ON CONFLICT DO NOTHING`,
+				userID, s.weightedProduct(products, totalWeight).id)
+			if err != nil {
+				return fmt.Errorf("insert wishlist item: %w", err)
+			}
 		}
 	}
 	return nil

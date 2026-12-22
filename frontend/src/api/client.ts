@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   // Sent as JSON.
   body?: unknown
   // The signed-in user's session token, for endpoints that need one.
@@ -51,6 +51,14 @@ export async function getJson<T>(path: string, signal?: AbortSignal, token?: str
 
 export async function postJson<T>(path: string, body?: unknown, token?: string): Promise<T> {
   return (await (await request(path, { method: 'POST', body, token })).json()) as T
+}
+
+export async function putJson<T>(path: string, token: string): Promise<T> {
+  return (await (await request(path, { method: 'PUT', token })).json()) as T
+}
+
+export async function deleteJson<T>(path: string, token: string): Promise<T> {
+  return (await (await request(path, { method: 'DELETE', token })).json()) as T
 }
 
 // For endpoints that answer without a body.

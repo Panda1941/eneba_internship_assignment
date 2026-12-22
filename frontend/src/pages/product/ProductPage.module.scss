@@ -129,7 +129,15 @@ $cover-width-sm: 110px;
   }
 }
 
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
 .name {
+  min-width: 0;
   @include text-heading($font-size-h2);
   overflow-wrap: break-word;
 }
