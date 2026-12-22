@@ -22,6 +22,7 @@ const STAR =
 const glyphs = {
   search: { line: 'M10.5 3.8a6.7 6.7 0 1 0 0 13.4 6.7 6.7 0 0 0 0-13.4ZM15.3 15.3l5.2 5.2' },
   heart: { line: HEART },
+  'heart-filled': { line: HEART, solid: HEART },
   cart: { line: CART, solid: WHEELS },
   'cart-plus': { line: `${CART}M13.3 8.9v4.6M11 11.2h4.6`, solid: WHEELS },
   'cart-check': { line: `${CART}M10.9 11.3l1.8 1.8 3.2-3.5`, solid: WHEELS },

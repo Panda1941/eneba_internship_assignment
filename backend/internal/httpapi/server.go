@@ -5,6 +5,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/Panda1941/eneba_internship_assignment/backend/internal/catalog"
 	"github.com/Panda1941/eneba_internship_assignment/backend/internal/checkout"
 )
 
@@ -38,6 +39,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/products/{slug}", s.handleProduct)
 	mux.HandleFunc("GET /api/products/{slug}/related", s.handleRelatedProducts)
 	mux.HandleFunc("GET /api/offers", s.handleOffers)
+
+	mux.HandleFunc("GET /api/wishlist", s.requireUser(s.handleWishlist))
+	mux.HandleFunc("GET /api/products/{slug}/wishlist", s.handleWishlistStatus)
+	mux.HandleFunc("PUT /api/products/{slug}/wishlist", s.handleWishlistChange(catalog.AddToWishlist))
+	mux.HandleFunc("DELETE /api/products/{slug}/wishlist", s.handleWishlistChange(catalog.RemoveFromWishlist))
 
 	mux.HandleFunc("POST /api/auth/register", s.handleRegister)
 	mux.HandleFunc("POST /api/auth/login", s.handleLogin)

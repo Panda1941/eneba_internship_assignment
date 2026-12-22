@@ -30,9 +30,9 @@ function SiteHeader() {
         <SettingsButton />
 
         <div className={styles.actions}>
-          <button type="button" className={styles.iconButton} aria-label="Wishlist">
+          <Link to="/wishlist" className={styles.iconButton} aria-label="Wishlist">
             <Icon name="heart" size={26} />
-          </button>
+          </Link>
           <CartPopover />
           <AccountMenu />
         </div>

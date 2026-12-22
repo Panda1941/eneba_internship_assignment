@@ -7,14 +7,15 @@ import PlatformLogo from '../ui/PlatformLogo'
 import styles from './ProductCard.module.scss'
 
 type ProductCardProps = {
-  product: ProductSummary
+  // Without a price, the product is sold out.
+  product: Omit<ProductSummary, 'priceCents'> & { priceCents: number | null }
 }
 
 // A product as Eneba's cards show it: cover, platform badge, name, region and
 // the lowest price, with the discount against the reference price.
 function ProductCard({ product }: ProductCardProps) {
   const formatPrice = useFormatPrice()
-  const discount = discountPercent(product.priceCents, product.msrpCents)
+  const discount = product.priceCents === null ? null : discountPercent(product.priceCents, product.msrpCents)
 
   return (
     <article className={styles.card}>
@@ -30,16 +31,22 @@ function ProductCard({ product }: ProductCardProps) {
           <h3 className={styles.name}>{product.name}</h3>
           <RegionLabel region={product.region} label={product.regionLabel} />
           <div className={styles.price}>
-            <span className={styles.from}>
-              From
-              {discount !== null && product.msrpCents !== null && (
-                <>
-                  {' '}
-                  <s>{formatPrice(product.msrpCents)}</s> <span className={styles.discount}>-{discount}%</span>
-                </>
-              )}
-            </span>
-            <span className={styles.amount}>{formatPrice(product.priceCents)}</span>
+            {product.priceCents === null ? (
+              <span className={styles.from}>Out of stock</span>
+            ) : (
+              <>
+                <span className={styles.from}>
+                  From
+                  {discount !== null && product.msrpCents !== null && (
+                    <>
+                      {' '}
+                      <s>{formatPrice(product.msrpCents)}</s> <span className={styles.discount}>-{discount}%</span>
+                    </>
+                  )}
+                </span>
+                <span className={styles.amount}>{formatPrice(product.priceCents)}</span>
+              </>
+            )}
           </div>
         </div>
       </Link>

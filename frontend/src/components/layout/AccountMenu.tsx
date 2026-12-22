@@ -42,6 +42,12 @@ function AccountMenu() {
           </Link>
         </li>
         <li>
+          <Link to="/wishlist" className={styles.item}>
+            <Icon name="heart" size={18} />
+            Wishlist
+          </Link>
+        </li>
+        <li>
           <button type="button" className={styles.item} onClick={signOut}>
             <Icon name="log-out" size={18} />
             Log out

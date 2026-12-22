@@ -1,0 +1,106 @@
+@use 'tokens' as *;
+
+$filter-width: 220px;
+$card-min-width: 180px;
+$card-min-width-sm: 140px;
+
+.page {
+  @include container;
+  padding-block: $space-xl $space-3xl;
+}
+
+.title {
+  margin-bottom: $space-md;
+  outline: none;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: $filter-width minmax(0, 1fr);
+  gap: $space-md;
+  align-items: start;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  padding: $space-md;
+  background: $color-bg-raised;
+  @include text-heading($font-size-md);
+}
+
+.input {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    width: 100%;
+    height: $control-height;
+    padding-inline: $space-xs $space-xl;
+    border: none;
+    background: $color-bg-page;
+    box-shadow: $shadow-inset;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-regular;
+    appearance: none;
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  svg {
+    position: absolute;
+    right: $space-xs;
+    pointer-events: none;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($card-min-width, 1fr));
+  gap: $space-md;
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: repeat(auto-fill, minmax($card-min-width-sm, 1fr));
+    gap: $space-xs;
+  }
+}
+
+.item {
+  position: relative;
+}
+
+.remove {
+  position: absolute;
+  top: $space-2xs;
+  right: $space-2xs;
+  display: grid;
+  place-items: center;
+  width: $control-height;
+  height: $control-height;
+  padding: 0;
+  border: none;
+  border-radius: $radius-xs;
+  background: $color-bg-overlay;
+  color: $color-primary;
+  @include transition(background-color);
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-deep;
+    }
+  }
+}
+
+.error {
+  margin-bottom: $space-sm;
+  color: $color-primary;
+  @include text-label;
+}

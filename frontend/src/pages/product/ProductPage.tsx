@@ -15,6 +15,7 @@ import ProductFacts from './ProductFacts'
 import ProductInfo, { type InfoTab } from './ProductInfo'
 import styles from './ProductPage.module.scss'
 import ProductPageSkeleton from './ProductPageSkeleton'
+import WishlistButton from './WishlistButton'
 
 function ProductPage() {
   const { slug = '' } = useParams()
@@ -73,7 +74,10 @@ function ProductView({ product }: { product: ProductDetail }) {
           <section className={styles.intro} aria-label="Product">
             <img className={styles.cover} src={product.imageUrl} alt="" />
             <div className={styles.summary}>
-              <h1 className={styles.name}>{product.name}</h1>
+              <div className={styles.heading}>
+                <h1 className={styles.name}>{product.name}</h1>
+                <WishlistButton slug={product.slug} />
+              </div>
               <ProductFacts product={product} onShowActivation={showActivationGuide} />
             </div>
           </section>

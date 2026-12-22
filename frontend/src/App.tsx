@@ -14,6 +14,7 @@ import OrderPage from './pages/orders/OrderPage'
 import OrdersPage from './pages/orders/OrdersPage'
 import ProductPage from './pages/product/ProductPage'
 import StorePage from './pages/store/StorePage'
+import WishlistPage from './pages/wishlist/WishlistPage'
 
 function StoreLayout() {
   return (
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
         children: [
           { path: '/orders', element: <OrdersPage /> },
           { path: '/orders/:id', element: <OrderPage /> },
+          { path: '/wishlist', element: <WishlistPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
