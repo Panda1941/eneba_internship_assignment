@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ApiError } from '../../api/client'
 import { confirmOrder, type Order } from '../../api/orders'
 import { useUser, withToken } from '../../auth/authStore'
-import { forgetCheckout, openCheckout, settleCheckout } from '../../cart/openCheckout'
+import { openCheckout, settleCheckout } from '../../cart/openCheckout'
 import styles from './OpenOrderNotice.module.scss'
 
 // Shows up when the buyer left the payment page without coming back to the shop.
@@ -23,9 +22,9 @@ function OpenOrderNotice() {
         settleCheckout(loaded)
         setOrder(loaded)
       },
-      (error: unknown) => {
-        // It belongs to another account. Any other failure is tried again next time.
-        if (error instanceof ApiError && error.status === 404) forgetCheckout()
+      () => {
+        // Tried again next time. It may also be another account's order, whose
+        // owner still needs the reminder.
       },
     )
     return () => {

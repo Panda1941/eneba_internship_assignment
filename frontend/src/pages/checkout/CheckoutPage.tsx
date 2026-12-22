@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { getPaymentMethods, startCheckout, type PaymentMethod } from '../../api/checkout'
 import { ApiError } from '../../api/client'
-import { cancelOrder } from '../../api/orders'
+import { cancelOrder, confirmOrder } from '../../api/orders'
 import { withToken } from '../../auth/authStore'
 import { removeFromCart, useCart, type CartLine } from '../../cart/cartStore'
-import { rememberCheckout, settleCheckout } from '../../cart/openCheckout'
+import { openCheckout, rememberCheckout, settleCheckout } from '../../cart/openCheckout'
 import { useCartLines } from '../../cart/useCartLines'
 import CartLines from '../../components/cart/CartLines'
 import CartTotal from '../../components/cart/CartTotal'
@@ -24,15 +24,17 @@ function CheckoutPage() {
   const cart = useCart()
   const [params] = useSearchParams()
   const cancelled = params.get('cancelled')
+  const [failures, setFailures] = useState(0)
 
   if (cancelled) return <CancelledPayment orderId={cancelled} />
   return (
     <>
-      <OpenOrderNotice />
+      {/* A refused checkout can mean the last order was just paid or cancelled, so look again. */}
+      <OpenOrderNotice key={failures} />
       {cart.length === 0 ? (
         <EmptyState icon="cart" title="Your cart is empty" message="Add an offer to your cart before paying." />
       ) : (
-        <Checkout cart={cart} />
+        <Checkout cart={cart} onRefused={() => setFailures((n) => n + 1)} />
       )}
     </>
   )
@@ -65,7 +67,12 @@ function CancelledPayment({ orderId }: { orderId: string }) {
   return <CheckoutSkeleton />
 }
 
-function Checkout({ cart }: { cart: CartLine[] }) {
+type CheckoutProps = {
+  cart: CartLine[]
+  onRefused: () => void
+}
+
+function Checkout({ cart, onRefused }: CheckoutProps) {
   const methods = useRequest(getPaymentMethods, 'methods')
   const { state } = methods
 
@@ -77,10 +84,10 @@ function Checkout({ cart }: { cart: CartLine[] }) {
       </main>
     )
   }
-  return <CheckoutForm cart={cart} methods={state.data} />
+  return <CheckoutForm cart={cart} methods={state.data} onRefused={onRefused} />
 }
 
-function CheckoutForm({ cart, methods }: { cart: CartLine[]; methods: PaymentMethod[] }) {
+function CheckoutForm({ cart, methods, onRefused }: CheckoutProps & { methods: PaymentMethod[] }) {
   const { lines, count, totalCents, loading, failed, retry } = useCartLines(cart)
   const [method, setMethod] = useState(methods[0]?.id ?? '')
   const [error, setError] = useState('')
@@ -101,6 +108,16 @@ function CheckoutForm({ cart, methods }: { cart: CartLine[]; methods: PaymentMet
     setError('')
     setSubmitting(true)
     try {
+      // This tab may have been open while the same cart was paid for in another.
+      const last = openCheckout()
+      if (last) {
+        const order = await withToken((token) => confirmOrder(last, token)).catch(() => null)
+        if (order?.status === 'paid') {
+          setSubmitting(false)
+          onRefused()
+          return
+        }
+      }
       const items = lines
         .filter((line) => line.available > 0)
         .map((line) => ({ offerId: line.offerId, quantity: line.available }))
@@ -116,6 +133,7 @@ function CheckoutForm({ cart, methods }: { cart: CartLine[]; methods: PaymentMet
       setError(reason ?? "Couldn't reach the server. Check your connection and try again.")
       // The usual reason is a changed price or stock, so show the current ones.
       retry()
+      onRefused()
     }
   }
 

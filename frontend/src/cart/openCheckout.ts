@@ -30,7 +30,7 @@ export function settleCheckout(order: Order) {
   if (order.status === 'paid') removeFromCart(...order.items.map((item) => item.offerId))
 }
 
-export function forgetCheckout() {
+function forgetCheckout() {
   try {
     localStorage.removeItem(STORAGE_KEY)
   } catch {
