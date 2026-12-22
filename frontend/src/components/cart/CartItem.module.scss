@@ -61,6 +61,16 @@ $step-size: 32px;
   @include text-caption;
 }
 
+.switch {
+  align-self: flex-start;
+  height: auto;
+  min-height: $control-height;
+  margin-top: $space-2xs;
+  padding-block: $space-2xs;
+  line-height: $line-height-tight;
+  white-space: normal;
+}
+
 .remove,
 .quantity button {
   display: grid;

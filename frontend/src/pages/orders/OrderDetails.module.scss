@@ -2,7 +2,8 @@
 
 $cover-width: 90px;
 $cover-width-sm: 60px;
-$copy-width: 90px;
+$button-width: 60px;
+$key-blur: 6px;
 
 .meta {
   color: $color-text-light;
@@ -96,6 +97,22 @@ $copy-width: 90px;
     font-size: $font-size-md;
     font-weight: $font-weight-bold;
     overflow-wrap: anywhere;
+
+    // The code gets its own line, with the buttons below it.
+    @include below($breakpoint-sm) {
+      flex-basis: 100%;
+      padding-bottom: 0;
+    }
+  }
+
+  @include below($breakpoint-sm) {
+    flex-wrap: wrap;
+    row-gap: 0;
+
+    button {
+      min-height: $control-height;
+      padding-inline: 0;
+    }
   }
 
   button {
@@ -105,7 +122,8 @@ $copy-width: 90px;
     align-self: stretch;
     justify-content: center;
     gap: $space-2xs;
-    min-width: $copy-width;
+    min-width: $button-width;
+    padding-inline: $space-xs;
     border: none;
     background: none;
     color: $color-primary;
@@ -117,6 +135,11 @@ $copy-width: 90px;
       }
     }
   }
+}
+
+.hidden {
+  filter: blur($key-blur);
+  user-select: none;
 }
 
 .guide {

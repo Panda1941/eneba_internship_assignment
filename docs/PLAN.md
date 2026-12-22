@@ -110,7 +110,7 @@ Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM 
 |---|---|
 | `GET /api/products/{slug}` | Details, screenshots, activation guide and in-stock offers, cheapest first. 404 for an unknown slug. |
 | `GET /api/products/{slug}/related` | Up to 10 listed products that share a genre. |
-| `GET /api/offers?ids=1,2` | Current price, stock and product of the given offers, for the cart. Unknown ids are left out, sold-out offers have stock 0. |
+| `GET /api/offers?ids=1,2` | Current price, stock and product of the given offers, for the cart. Unknown ids are left out, sold-out offers have stock 0. `alternative` is the cheapest other seller with stock. |
 
 ## Auth API
 
@@ -213,3 +213,5 @@ All but the first and last need a signed-in user. Someone else's order answers 4
 | 2026-12-22 | The API refuses to start with a live Stripe key. | The keys are made up, so it must never take real money. |
 | 2026-12-22 | The checkout page says it is a student demo and not to enter a real card. Keep it. | It copies Eneba's look and asks for payment. |
 | 2026-12-22 | The AI log export removes Stripe secrets and database passwords. | The logs are public, and a tool result could print one. |
+| 2026-12-22 | The cart doesn't reserve keys; pressing Continue at checkout does. The cart says so, warns at low stock and offers another seller when one sells out. | Holding keys per cart would let people who never buy, or a script filling guest carts, make the store look sold out. |
+| 2026-12-22 | Bought keys are blurred until the buyer clicks Show, and the blurred text is a stand-in. | Stops leaks in screenshots and streams. A blurred real key can sometimes be recovered from a picture. |

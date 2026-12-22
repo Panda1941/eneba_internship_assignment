@@ -31,3 +31,9 @@ $summary-width: 355px;
   width: 100%;
   margin-bottom: $space-md;
 }
+
+.note {
+  margin-top: $space-sm;
+  color: $color-text-light;
+  font-size: $font-size-xs;
+}

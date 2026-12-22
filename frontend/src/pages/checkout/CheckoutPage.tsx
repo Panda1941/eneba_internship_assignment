@@ -165,7 +165,7 @@ function CheckoutForm({ cart, methods, onRefused }: CheckoutProps & { methods: P
           {submitting ? 'Opening the payment page…' : 'Continue'}
         </Button>
         <p className={styles.note}>
-          You pay on Stripe's secure page, and your key appears right after. We hold your keys for 30 minutes.
+          You pay on Stripe's secure page, and your key appears right after. Your keys are held for 30 minutes once you continue.
         </p>
         <p className={styles.note}>
           <strong>This is a student demo in test mode.</strong> No real money moves and the keys are made up. Don't enter a

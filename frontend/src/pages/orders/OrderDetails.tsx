@@ -59,7 +59,10 @@ function BoughtProduct({ items, paid }: { items: OrderItem[]; paid: boolean }) {
   )
 }
 
+// Hidden until asked for, so a key doesn't leak in a screenshot or on a stream.
+// Copying works without showing it.
 function ProductKey({ code }: { code: string }) {
+  const [shown, setShown] = useState(false)
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -68,15 +71,29 @@ function ProductKey({ code }: { code: string }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // The browser refused. The code is on screen and can be selected.
+      // The browser refused, so show the code to select by hand.
+      setShown(true)
     }
   }
 
   return (
     <div className={styles.key}>
       <Icon name="key" size={20} />
-      <code>{code}</code>
-      <button type="button" onClick={copy} aria-label={`Copy key ${code}`}>
+      {/* What is blurred is a stand-in, because a blurred real key could be read back from a picture. */}
+      {shown ? (
+        <code>{code}</code>
+      ) : (
+        <code>
+          <span className={styles.hidden} aria-hidden="true">
+            {code.replace(/[^-]/g, 'X')}
+          </span>
+          <span className="visually-hidden">Key hidden</span>
+        </code>
+      )}
+      <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'Hide key' : 'Show key'}>
+        {shown ? 'Hide' : 'Show'}
+      </button>
+      <button type="button" onClick={copy} aria-label={copied ? 'Key copied' : 'Copy key'}>
         <Icon name={copied ? 'check' : 'copy'} size={18} />
         <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
       </button>

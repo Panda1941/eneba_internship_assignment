@@ -67,6 +67,7 @@ function FilledCart({ cart }: { cart: CartLine[] }) {
           </Button>
         )}
         <CartTotal count={count} totalCents={totalCents} loading={loading} />
+        <p className={styles.note}>Your cart doesn't hold keys. We hold them for you once you continue to payment.</p>
       </section>
     </main>
   )

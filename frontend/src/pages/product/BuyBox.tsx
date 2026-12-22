@@ -5,7 +5,7 @@ import { useFormatPrice } from '../../settings/settingsStore'
 import styles from './BuyBox.module.scss'
 import OfferActions from './OfferActions'
 import SellerRating from './SellerRating'
-import StockNote from './StockNote'
+import StockNote from '../../components/product/StockNote'
 
 // The cheapest offer, ready to buy, with a way down to the others.
 function BuyBox({ product }: { product: ProductDetail }) {
