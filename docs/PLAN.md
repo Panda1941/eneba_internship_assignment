@@ -30,7 +30,7 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [x] Search (suggestions in the header, results on the store page)
 - [x] Product page
 - [x] Authentication (email and password)
-- [ ] Checkout (cart page done, payment and orders not started)
+- [x] Checkout (Stripe test payment, key delivery, order history)
 - [ ] Eneba styling (design tokens done)
 - [ ] Deployment on Railway
 
@@ -48,7 +48,7 @@ keys         id, offer_id, code, status (available/reserved/sold)
 users        id, email (unique, case-insensitive), password_hash
 sessions     token_hash, user_id, expires_at                         (one row per signed-in browser)
 orders       id, user_id, status (pending/paid/cancelled), total_cents, stripe_session_id,
-             expires_at, paid_at
+             expires_at, paid_at, payment_url                      (one pending order per user)
 order_items  id, order_id, offer_id, price_cents (price at purchase), key_id (unique)
 product_images  id, product_id, image_url, thumb_url, position  (unique product + position)
 banners      id, title, image_url, image_narrow_url, link_url, position, active
@@ -58,9 +58,9 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 - **The catalog price is the lowest price among the product's in-stock offers**, computed with a join and `MIN()`. Filtering, sorting and deals use it, so a buyer never sees a price they can't buy.
 - **Prices are integer cents, all in EUR.** No currency column.
 - **Stock is the count of a seller's `available` keys.** Keys are seeded rows, not generated at purchase. Offers with no stock are hidden on the product page; products with no stock are hidden from the catalog.
-- **Checkout reserves keys with `SELECT … FOR UPDATE SKIP LOCKED`**, so two buyers never get the same key. The order starts `pending` with `expires_at` 30 minutes ahead, the same expiry as its Stripe Checkout session (Stripe's minimum).
+- **Checkout reserves keys with `SELECT … FOR UPDATE SKIP LOCKED`**, so two buyers never get the same key. The order starts `pending` with `expires_at` 31 minutes ahead, the same expiry as its Stripe Checkout session (Stripe's minimum is 30).
 - **The Stripe webhook marks an order `paid`** and its keys `sold`, with `WHERE status = 'pending'`. If that updates nothing (the order was already cancelled), it refunds through Stripe and logs it.
-- **A sweeper cancels pending orders 5 minutes past `expires_at`.** The grace period lets a payment that started just before expiry finish. In one transaction it sets the order `cancelled`, its keys back to `available`, and clears `order_items.key_id`.
+- **A sweeper cancels pending orders 5 minutes past `expires_at`.** It asks Stripe first and completes the order if it was paid. The grace period lets a payment that started just before expiry finish. In one transaction it sets the order `cancelled`, its keys back to `available`, and clears `order_items.key_id`.
 - **One order item is one key.** Two copies are two rows. `order_items.key_id` is the only link between a key and an order, and it is unique.
 - **Order items copy the price** at purchase, so old orders stay correct when a seller changes a price.
 - **Search** matches words, not whole names. `products.search_words` is generated from the name and platform, and `search_vocabulary` lists every distinct word (see Store and search API).
@@ -122,9 +122,29 @@ Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM 
 | `POST /api/auth/logout` | Deletes the session. |
 
 - Signing in returns a random token. The frontend keeps it in `localStorage` (`src/auth/authStore.ts`) and sends it as `Authorization: Bearer …`.
-- An endpoint for signed-in users only is wrapped in `requireUser` (`internal/httpapi/auth.go`), which passes the user to the handler. Checkout and order history will use it.
+- An endpoint for signed-in users only is wrapped in `requireUser` (`internal/httpapi/auth.go`), which passes the user to the handler. Checkout and order history use it.
 - A link to `/login` or `/register` can pass `state={{ from: path }}` to bring the user back there after signing in.
 - **Known limitations:** malicious script on the page could read the token. There is no email verification or password reset (no email service), and no limit on sign-in attempts.
+
+## Checkout API
+
+All but the first and last need a signed-in user. Someone else's order answers 404.
+
+| Endpoint | Does |
+|---|---|
+| `GET /api/checkout/methods` | Payment methods to choose from. |
+| `POST /api/checkout` | Takes offers, quantities, a method and the total the buyer saw. Reserves the keys and returns the Stripe page's URL. 409 with a message for the buyer when stock or price changed. |
+| `GET /api/orders` | The buyer's paid and pending orders, without keys. |
+| `GET /api/orders/{id}` | One order, with its keys once paid. |
+| `POST /api/orders/{id}/confirm` | The same, after asking Stripe whether a pending order was paid. |
+| `POST /api/orders/{id}/cancel` | Closes the Stripe page and puts the keys back on sale. |
+| `POST /api/stripe/webhook` | Stripe reports a paid or expired session. Verified by signature. |
+
+- **Three things can complete an order:** the webhook, the buyer's return to `/checkout/success`, and the sweeper. All ask Stripe for the real state and go through one function that locks the order row, so doing it twice changes nothing.
+- **Cancelling closes the Stripe page before releasing the keys.** The other way round, a buyer could pay for a key that was just sold to someone else.
+- **Going back from Stripe,** with its link or the browser's button, lands on `/checkout?cancelled=<id>`, which cancels that order first. Otherwise the buyer's own reservation could make the last key look sold out.
+- **Webhook on Railway:** add an endpoint for `https://<api>/api/stripe/webhook` in the Stripe dashboard with the events `checkout.session.completed` and `checkout.session.expired`, and set its secret as `STRIPE_WEBHOOK_SECRET`.
+- **Known limitations:** no refunds or key replacement from the UI, no emails, and no limit on how often one account can start a checkout.
 
 ## Decisions
 
@@ -168,7 +188,7 @@ Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM 
 | 2026-12-21 | The cart in `localStorage` holds only offer ids and quantities. `/cart` reads price and stock from `GET /api/offers?ids=`. | A stored price would go stale. Quantity is capped at the seller's stock and sold-out lines are left out of the total. |
 | 2026-12-21 | `react-router` in data mode for client-side routing. | Several pages now exist, and this mode has scroll restoration built in. Consequence: the static host has to serve `index.html` for unknown paths. |
 | 2026-12-21 | The product page is 1600px wide (1220px column, 350px buy box) while the header and other pages stay at 1200px. A page sets `--container-width` to widen everything inside it. | Measured from eneba.com, which does the same. |
-| 2026-12-21 | The header's cart button opens a popover with the cart and a "View cart" button. It has no "Checkout now" button until checkout exists. | Matches eneba.com. |
+| 2026-12-21 | The header's cart button opens a popover with the cart and a "View cart" button. It got its "Checkout now" button together with checkout. | Matches eneba.com. |
 | 2026-12-22 | Icons are plain white line icons in eneba.com's style, the site's own set in `Icon.tsx`. No colored tiles or tints: tried and rejected. The one exception is Steam's own blue badge among the product page facts, as on eneba.com. Platform logos in `PlatformLogo.tsx` are copied from Simple Icons (CC0) instead of adding the package. | Matches eneba.com, and only eight logos are needed. Newer Simple Icons releases dropped Xbox and Nintendo Switch. |
 | 2026-12-21 | Left out of the product and cart pages: reviews, cashback, wishlist counts, Trustpilot, payment logos, discount codes, donations. | Nothing backs them, so they would be fake. |
 | 2026-12-22 | Sign-in with email and password, not Eneba's emailed link. No social logins. | Sending email to strangers needs a provider and a domain, and a reviewer whose email lands in spam couldn't get in. The other sign-in buttons would be dead; Google can be added later. |
@@ -185,3 +205,11 @@ Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM 
 | 2026-12-22 | Exchange rates are fixed in `catalog/settings.go`, taken from the European Central Bank on the date the dialog shows. | They are only for display, and a live feed would be one more thing that can fail. |
 | 2026-12-22 | "Europe" keys count as working in the United Kingdom. | Our own note says "Activates only in Europe". Real keys vary by publisher. |
 | 2026-12-22 | The search panel, categories drawer, filter boxes and store header follow eneba.com. Product cards and the removable filter tags stay our own. | Paul compared both side by side and picked these. |
+| 2026-12-22 | Payment on Stripe's hosted page, in our colors, instead of card fields inside our own page. | Paul's choice: less code, and card data never touches this site. The checkout page before it follows eneba.com. |
+| 2026-12-22 | The buyer picks the method on our page, and the Stripe session allows only that one. | Matches eneba.com, and every radio button does something real. |
+| 2026-12-22 | Only payment methods that confirm at once (card, Klarna, Bancontact, EPS). | With a slow one, such as a SEPA debit, money could arrive days after the reservation ran out. |
+| 2026-12-22 | One pending order per user, enforced by a unique index. A new checkout cancels the previous one. | Otherwise one account could reserve the whole stock without paying. |
+| 2026-12-22 | No service fee, unlike eneba.com. | It would only make the price less honest. |
+| 2026-12-22 | The API refuses to start with a live Stripe key. | The keys are made up, so it must never take real money. |
+| 2026-12-22 | The checkout page says it is a student demo and not to enter a real card. Keep it. | It copies Eneba's look and asks for payment. |
+| 2026-12-22 | The AI log export removes Stripe secrets and database passwords. | The logs are public, and a tool result could print one. |

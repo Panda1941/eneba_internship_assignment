@@ -1,0 +1,120 @@
+@use 'tokens' as *;
+
+$content-width: 800px;
+$row-cover-width: 50px;
+
+.page {
+  --container-width: #{$content-width};
+
+  @include container;
+  padding-block: $space-xl $space-3xl;
+
+  @include below($breakpoint-md) {
+    padding-block: $space-md $space-xl;
+  }
+
+  h1 {
+    margin-bottom: $space-xs;
+  }
+}
+
+.success {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+
+  svg {
+    flex-shrink: 0;
+    color: $color-success;
+  }
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: $space-xs;
+  color: $color-text-light;
+  @include text-label;
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-block: $space-md $space-xs;
+}
+
+.note {
+  color: $color-text-light;
+  font-size: $font-size-sm;
+}
+
+.error {
+  margin-top: $space-md;
+  color: $color-primary;
+  @include text-label;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin-top: $space-md;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: $row-cover-width minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm;
+  background: $color-bg-surface;
+  @include transition(background-color);
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-raised;
+    }
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2xs;
+}
+
+.rowName {
+  @include text-label;
+  font-weight: $font-weight-bold;
+}
+
+.rowMeta {
+  color: $color-text-light;
+  @include text-caption;
+}
+
+.paid,
+.pending {
+  @include text-caption;
+  font-weight: $font-weight-bold;
+}
+
+.paid {
+  color: $color-success-light;
+}
+
+.pending {
+  color: $color-primary;
+}

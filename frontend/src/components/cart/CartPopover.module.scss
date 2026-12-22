@@ -33,7 +33,13 @@ $badge-size: 18px;
   scrollbar-color: $color-text-muted transparent;
 }
 
-.view {
+.actions {
+  display: flex;
   flex-shrink: 0;
+  gap: $space-xs;
   margin-top: $space-md;
+
+  > * {
+    flex: 1;
+  }
 }

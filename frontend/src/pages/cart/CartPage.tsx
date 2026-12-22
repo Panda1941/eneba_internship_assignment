@@ -4,7 +4,7 @@ import { useCartLines } from '../../cart/useCartLines'
 import CartLines from '../../components/cart/CartLines'
 import CartTotal from '../../components/cart/CartTotal'
 import BlockError from '../../components/ui/BlockError'
-import Button from '../../components/ui/Button'
+import Button, { ButtonLink } from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import styles from './CartPage.module.scss'
@@ -50,13 +50,15 @@ function FilledCart({ cart }: { cart: CartLine[] }) {
         <h2 className={styles.title} id="summary-title">
           Summary
         </h2>
-        {/* Enabled together with the checkout feature. */}
-        <Button className={styles.checkout} disabled aria-describedby="checkout-note">
-          Proceed to payment
-        </Button>
-        <p className={styles.note} id="checkout-note">
-          Checkout isn't available yet. Your cart is saved in this browser.
-        </p>
+        {count > 0 ? (
+          <ButtonLink to="/checkout" className={styles.checkout}>
+            Proceed to payment
+          </ButtonLink>
+        ) : (
+          <Button className={styles.checkout} disabled>
+            Proceed to payment
+          </Button>
+        )}
         <CartTotal count={count} totalCents={totalCents} loading={loading} />
       </section>
     </main>

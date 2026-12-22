@@ -43,19 +43,22 @@ npm run lint                    # oxlint
 
 ## Configuration
 
-The backend reads environment variables. Each has a local default, so nothing needs setting for local development.
+The backend reads environment variables, and locally also `backend/.env` (ignored by git, see `.env.example`). Everything but checkout works without setting any.
 
 | Variable | Default | Notes |
 |---|---|---|
 | `PORT` | `8080` | Railway sets it. |
 | `DATABASE_URL` | the local Docker database | Railway: reference the Postgres service's `DATABASE_URL`. |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated list of allowed frontend origins. |
+| `FRONTEND_URL` | `http://localhost:5173` | Where Stripe sends the buyer back to. |
+| `STRIPE_SECRET_KEY` | empty: checkout is off | Test keys only; the API refuses to start with a live one. Never print it: tool output ends up in the AI logs. |
+| `STRIPE_WEBHOOK_SECRET` | empty: webhook is off | From the Stripe dashboard's webhook, or `stripe listen` locally. |
 
 The frontend reads `VITE_API_URL` at build time. Leave it empty locally, where the Vite proxy handles `/api`.
 
 ## Architecture
 
-- **Backend layout:** `cmd/api` is the entry point. `internal/config` reads env vars, `internal/database` holds the pool and migrations, `internal/httpapi` holds the routes and handlers, `internal/catalog` the product queries, `internal/auth` accounts and sessions.
+- **Backend layout:** `cmd/api` is the entry point. `internal/config` reads env vars, `internal/database` holds the pool and migrations, `internal/httpapi` holds the routes and handlers, `internal/catalog` the product queries, `internal/auth` accounts and sessions, `internal/checkout` orders and payment.
 - **Migrations** are SQL files in `backend/internal/database/migrations/`, named `NNNNN_description.sql` with `-- +goose Up` and `-- +goose Down` sections. They are embedded in the binary and run on startup. Never edit a migration that has reached `main`; add a new one.
 - **All API routes** live under `/api`.
 - **The frontend displays what the API returns.** The brief requires that homepage blocks get their content from the backend, so don't hardcode product data, banners or lists in the frontend.

@@ -66,6 +66,20 @@ $steps-width: 830px;
   background: $color-border-strong;
 }
 
+.done {
+  color: $color-text;
+
+  .number {
+    border: 2px solid $color-success;
+    background: none;
+    color: $color-success;
+  }
+
+  &:not(:last-child)::after {
+    background: $color-success;
+  }
+}
+
 .current {
   color: $color-success-light;
 

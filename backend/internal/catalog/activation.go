@@ -65,7 +65,8 @@ var activationSteps = map[string][]string{
 	},
 }
 
-func activationFor(platform, region, typ string) Activation {
+// ActivationFor says how and where a key of this platform, region and type is used.
+func ActivationFor(platform, region, typ string) Activation {
 	a := Activation{RegionNote: regionNotes[region], Steps: activationSteps[platform]}
 	if a.Steps == nil {
 		a.Steps = []string{}

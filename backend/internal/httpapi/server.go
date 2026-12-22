@@ -4,15 +4,20 @@ import (
 	"net/http"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/Panda1941/eneba_internship_assignment/backend/internal/checkout"
 )
 
 type Server struct {
 	db          *pgxpool.Pool
-	corsOrigins []string
+	checkout    *checkout.Service
+	// Verifies that a webhook call really comes from Stripe.
+	webhookSecret string
+	corsOrigins   []string
 }
 
-func NewServer(db *pgxpool.Pool, corsOrigins []string) *Server {
-	return &Server{db: db, corsOrigins: corsOrigins}
+func NewServer(db *pgxpool.Pool, checkout *checkout.Service, webhookSecret string, corsOrigins []string) *Server {
+	return &Server{db: db, checkout: checkout, webhookSecret: webhookSecret, corsOrigins: corsOrigins}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -38,5 +43,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/login", s.handleLogin)
 	mux.HandleFunc("POST /api/auth/logout", s.handleLogout)
 	mux.HandleFunc("GET /api/auth/me", s.requireUser(s.handleMe))
+
+	mux.HandleFunc("GET /api/checkout/methods", s.handlePaymentMethods)
+	mux.HandleFunc("POST /api/checkout", s.requireUser(s.handleCheckout))
+	mux.HandleFunc("GET /api/orders", s.requireUser(s.handleOrders))
+	mux.HandleFunc("GET /api/orders/{id}", s.handleOrder("load order", s.checkout.Order))
+	mux.HandleFunc("POST /api/orders/{id}/confirm", s.handleOrder("confirm order", s.checkout.Confirm))
+	mux.HandleFunc("POST /api/orders/{id}/cancel", s.handleOrder("cancel order", s.checkout.Cancel))
+	mux.HandleFunc("POST /api/stripe/webhook", s.handleStripeWebhook)
 	return withCORS(s.corsOrigins, mux)
 }

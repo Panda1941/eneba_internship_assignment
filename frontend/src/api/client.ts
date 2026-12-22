@@ -49,8 +49,8 @@ export async function getJson<T>(path: string, signal?: AbortSignal, token?: str
   return (await (await request(path, { signal, token })).json()) as T
 }
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
-  return (await (await request(path, { method: 'POST', body })).json()) as T
+export async function postJson<T>(path: string, body?: unknown, token?: string): Promise<T> {
+  return (await (await request(path, { method: 'POST', body, token })).json()) as T
 }
 
 // For endpoints that answer without a body.

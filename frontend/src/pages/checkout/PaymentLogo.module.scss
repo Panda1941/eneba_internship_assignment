@@ -1,0 +1,46 @@
+@use 'tokens' as *;
+
+// Brand colors of the payment methods, not of this site.
+$visa-blue: #1434cb;
+$klarna-pink: #ffa8cd;
+$klarna-black: #0b051d;
+
+.cards {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  padding-inline: $space-xs;
+}
+
+.visa {
+  width: 42px;
+  color: $visa-blue;
+}
+
+.mastercard {
+  width: 36px;
+
+  @include below($breakpoint-sm) {
+    display: none;
+  }
+}
+
+.klarna,
+.wordmark {
+  color: $klarna-black;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-none;
+}
+
+.klarna {
+  padding: $space-xs;
+  border-radius: $radius-sm;
+  background: $klarna-pink;
+}
+
+.wordmark {
+  @include below($breakpoint-sm) {
+    font-size: $font-size-xs;
+  }
+}

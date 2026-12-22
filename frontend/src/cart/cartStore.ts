@@ -92,6 +92,6 @@ export function setCartQuantity(offerId: number, quantity: number) {
   update(lines.map((line) => (line.offerId === offerId ? { offerId, quantity } : line)))
 }
 
-export function removeFromCart(offerId: number) {
-  update(lines.filter((line) => line.offerId !== offerId))
+export function removeFromCart(...offerIds: number[]) {
+  update(lines.filter((line) => !offerIds.includes(line.offerId)))
 }

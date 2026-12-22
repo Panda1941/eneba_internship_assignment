@@ -72,6 +72,18 @@ export function signOut() {
   logout(token).catch(() => {})
 }
 
+// Calls an endpoint that needs a signed-in user. If the API says the session is
+// over, the browser signs out too, and RequireUser shows the login page.
+export async function withToken<T>(call: (token: string) => Promise<T>): Promise<T> {
+  const token = session?.token ?? ''
+  try {
+    return await call(token)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401 && session?.token === token) update(null)
+    throw error
+  }
+}
+
 // Asks the API whether the stored session is still good. Run once at startup,
 // so an expired session doesn't look signed in until the first failing request.
 export async function checkSession() {

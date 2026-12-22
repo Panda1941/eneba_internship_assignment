@@ -86,7 +86,7 @@ func ProductBySlug(ctx context.Context, db Querier, slug string) (ProductDetail,
 	p.PlatformLabel = PlatformLabel(p.Platform)
 	p.RegionLabel = RegionLabel(p.Region)
 	p.TypeLabel = TypeLabel(p.Type)
-	p.Activation = activationFor(p.Platform, p.Region, p.Type)
+	p.Activation = ActivationFor(p.Platform, p.Region, p.Type)
 
 	if p.Screenshots, err = screenshots(ctx, db, p.ID); err != nil {
 		return ProductDetail{}, err

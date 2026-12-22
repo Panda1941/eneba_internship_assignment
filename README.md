@@ -22,4 +22,6 @@ npm install
 npm run dev                          # app on http://localhost:5173
 ```
 
-Open http://localhost:5173. The page shows whether the API and the database are reachable.
+Open http://localhost:5173.
+
+To try checkout, copy `backend/.env.example` to `backend/.env`, fill in a free [Stripe test key](https://dashboard.stripe.com/test/apikeys) and restart the API. Pay with the card 4242 4242 4242 4242, any future date and any security code.
