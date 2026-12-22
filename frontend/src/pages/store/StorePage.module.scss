@@ -1,0 +1,178 @@
+@use 'tokens' as *;
+
+$filters-width: 220px;
+$card-min-width: 180px;
+$card-min-width-sm: 140px;
+
+.page {
+  @include container;
+  padding-block: $space-lg $space-3xl;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  margin-bottom: $space-sm;
+  color: $color-text-light;
+  font-size: $font-size-sm;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+  }
+
+  li + li::before {
+    content: '›';
+  }
+
+  a {
+    @include can-hover {
+      &:hover {
+        color: $color-primary;
+      }
+    }
+  }
+}
+
+.title {
+  margin-bottom: $space-lg;
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-xs $space-md;
+  margin-bottom: $space-md;
+  font-size: $font-size-sm;
+}
+
+.sort {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  // The icons sit on top of the select, so a click on them opens it too.
+  svg {
+    position: absolute;
+    pointer-events: none;
+
+    &:last-child {
+      right: 0;
+    }
+  }
+
+  select {
+    height: $control-height;
+    padding-inline: $space-lg $space-md;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    text-align: right;
+    appearance: none;
+    field-sizing: content; // where supported, no gap between the icon and a short label
+    cursor: pointer;
+  }
+
+  option {
+    background: $color-bg-surface;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: $filters-width minmax(0, 1fr);
+  gap: $space-md;
+  align-items: start;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-md;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+
+  @include below($breakpoint-md) {
+    display: none;
+  }
+}
+
+.filters.open {
+  display: flex;
+}
+
+.columns .filtersToggle {
+  display: none;
+
+  @include below($breakpoint-md) {
+    display: inline-flex;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($card-min-width, 1fr));
+  gap: $space-md;
+  @include transition(opacity);
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: repeat(auto-fill, minmax($card-min-width-sm, 1fr));
+    gap: $space-xs;
+  }
+}
+
+.updating {
+  opacity: 0.5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-bottom: $space-md;
+}
+
+.chip,
+.clear {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: $space-xs;
+  border: none;
+  background: $color-bg-raised;
+  @include text-caption;
+}
+
+.clear {
+  background: none;
+  color: $color-primary;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  padding-block: $space-3xl;
+  text-align: center;
+
+  p {
+    color: $color-text-soft;
+  }
+}
+
+// The rail brings its own side padding.
+.fallback {
+  margin-inline: -$container-padding;
+}

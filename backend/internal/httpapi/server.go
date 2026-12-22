@@ -27,6 +27,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/home/deals", s.handleDeals)
 	mux.HandleFunc("GET /api/home/new-releases", s.handleNewReleases)
 
+	mux.HandleFunc("GET /api/products", s.handleStore)
+	mux.HandleFunc("GET /api/search/suggestions", s.handleSuggestions)
+	mux.HandleFunc("GET /api/settings", s.handleSettings)
 	mux.HandleFunc("GET /api/products/{slug}", s.handleProduct)
 	mux.HandleFunc("GET /api/products/{slug}/related", s.handleRelatedProducts)
 	mux.HandleFunc("GET /api/offers", s.handleOffers)

@@ -1,0 +1,195 @@
+@use 'tokens' as *;
+
+$search-width: 550px;
+$cover-width: 72px;
+$cover-width-sm: 54px;
+
+.search {
+  position: relative;
+  flex: 0 1 $search-width;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: $control-height-lg;
+  border: 1px solid $color-text;
+  @include transition(background-color);
+
+  &:focus-within {
+    background: $color-bg-deep;
+  }
+
+  input {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    outline: none;
+
+    &::placeholder {
+      color: $color-lavender;
+      opacity: 1;
+    }
+
+    // Replaced by our own clear button.
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  @include below($breakpoint-md) {
+    order: 3;
+    flex: 1 0 100%;
+
+    input {
+      font-size: $font-size-md;
+    }
+  }
+}
+
+// Above the dimmed page, header included.
+.open {
+  z-index: $z-dropdown;
+  background: $color-bg-deep;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: $z-dropdown - 1;
+  background: $color-bg-overlay;
+}
+
+.submit,
+.clear {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-inline: $space-sm $space-xs;
+  border: none;
+  background: none;
+}
+
+.clear {
+  padding-inline: $space-xs $space-sm;
+}
+
+.panel {
+  position: absolute;
+  inset: 100% -1px auto;
+  max-height: calc(100dvh - #{$header-height + $space-lg});
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: $color-bg-page;
+  box-shadow: $shadow-card;
+
+  @include below($breakpoint-md) {
+    max-height: 60dvh;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-raised;
+    }
+  }
+}
+
+.active {
+  background: $color-bg-raised;
+}
+
+.query {
+  gap: $space-sm;
+  padding: $space-xs $space-md;
+  border-bottom: 1px solid $color-border;
+  font-size: $font-size-md;
+}
+
+.product {
+  align-items: flex-start;
+  gap: $space-sm;
+  padding: $space-xs $space-md;
+}
+
+.cover {
+  flex-shrink: 0;
+  width: $cover-width;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: $color-bg-deep;
+
+  @include below($breakpoint-sm) {
+    width: $cover-width-sm;
+  }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-xs;
+  min-width: 0;
+}
+
+.platform {
+  padding: $space-3xs $space-xs;
+  border: 1px solid $color-success-light;
+  border-radius: $radius-pill;
+  color: $color-success-light;
+  @include text-caption;
+}
+
+.name {
+  @include text-label;
+  font-weight: $font-weight-bold;
+}
+
+.price {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $space-2xs;
+  margin-top: $space-lg;
+
+  strong {
+    font-size: $font-size-lg;
+    line-height: $line-height-none;
+  }
+}
+
+.from {
+  color: $color-text-muted;
+  @include text-caption;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  padding: $space-sm $space-md;
+  background: $color-bg-page;
+}
+
+.all {
+  justify-content: center;
+  height: $control-height;
+  border: 1px solid $color-text;
+  @include text-label;
+  font-weight: $font-weight-bold;
+}
+
+.none {
+  padding: $space-md;
+  font-size: $font-size-sm;
+}

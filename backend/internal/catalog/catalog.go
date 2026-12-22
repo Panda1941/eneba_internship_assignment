@@ -33,14 +33,32 @@ type ProductSummary struct {
 }
 
 // listedProducts is every product with stock, priced at its cheapest in-stock offer.
-const listedProducts = `
+var listedProducts = listedWhere("true", "0 AS score")
+
+// listedWhere is listedProducts limited to products p matching a condition,
+// with extra columns.
+func listedWhere(condition, columns string) string {
+	return `
 	listed AS (
 		SELECT p.id, p.slug, p.name, p.image_url, p.platform, p.region, p.type,
-		       p.release_date, p.msrp_cents, MIN(o.price_cents) AS price_cents
+		       p.release_date, p.msrp_cents, MIN(o.price_cents) AS price_cents, ` + columns + `
 		FROM products p
 		JOIN offers o ON o.product_id = p.id
 		WHERE EXISTS (SELECT 1 FROM keys k WHERE k.offer_id = o.id AND k.status = 'available')
+		  AND ` + condition + `
 		GROUP BY p.id
+	)`
+}
+
+// sales counts the keys of each product sold in paid orders.
+const sales = `
+	sales AS (
+		SELECT o.product_id, count(*) AS sold
+		FROM order_items oi
+		JOIN orders ord ON ord.id = oi.order_id
+		JOIN offers o ON o.id = oi.offer_id
+		WHERE ord.status = 'paid'
+		GROUP BY o.product_id
 	)`
 
 const summaryColumns = `l.id, l.slug, l.name, l.image_url, l.platform, l.region, l.type, l.price_cents, l.msrp_cents`
@@ -49,14 +67,7 @@ const summaryColumns = `l.id, l.slug, l.name, l.image_url, l.platform, l.region,
 func BestSellers(ctx context.Context, db Querier, limit int) ([]ProductSummary, error) {
 	return querySummaries(ctx, db, "best sellers", `
 		WITH `+listedProducts+`,
-		sales AS (
-			SELECT o.product_id, count(*) AS sold
-			FROM order_items oi
-			JOIN orders ord ON ord.id = oi.order_id
-			JOIN offers o ON o.id = oi.offer_id
-			WHERE ord.status = 'paid'
-			GROUP BY o.product_id
-		)
+		`+sales+`
 		SELECT `+summaryColumns+`
 		FROM listed l
 		JOIN sales s ON s.product_id = l.id

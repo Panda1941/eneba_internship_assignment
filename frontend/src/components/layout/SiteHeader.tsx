@@ -1,15 +1,24 @@
 import { Link } from 'react-router'
 import logoUrl from '../../assets/eneba-logo.svg'
+import { getCategories } from '../../api/home'
+import { useRequest } from '../../hooks/useRequest'
 import CartPopover from '../cart/CartPopover'
+import SearchBox from '../search/SearchBox'
 import Icon from '../ui/Icon'
 import Skeleton from '../ui/Skeleton'
+import SettingsButton from '../settings/SettingsButton'
 import AccountMenu from './AccountMenu'
+import CategoriesDrawer from './CategoriesDrawer'
 import styles from './SiteHeader.module.scss'
 
-// Placeholder widths for nav links until categories come from the API.
+const CATEGORIES_SOURCE = '/api/home/categories'
+
+// Widths of the nav links' placeholders while the categories load.
 const navPlaceholderWidths = [70, 90, 80, 70, 50, 80, 60, 90]
 
 function SiteHeader() {
+  const { state } = useRequest((signal) => getCategories(CATEGORIES_SOURCE, signal), CATEGORIES_SOURCE)
+
   return (
     <header className={styles.header}>
       <div className={styles.top}>
@@ -17,13 +26,8 @@ function SiteHeader() {
           <img src={logoUrl} alt="Eneba home" />
         </Link>
 
-        <form className={styles.search} role="search" onSubmit={(event) => event.preventDefault()}>
-          <Icon name="search" />
-          <label htmlFor="site-search" className="visually-hidden">
-            Search
-          </label>
-          <input id="site-search" type="search" placeholder="Search for games, top-ups and more" />
-        </form>
+        <SearchBox />
+        <SettingsButton />
 
         <div className={styles.actions}>
           <button type="button" className={styles.iconButton} aria-label="Wishlist">
@@ -36,18 +40,29 @@ function SiteHeader() {
 
       <nav className={styles.nav} aria-label="Categories">
         <div className={styles.navInner}>
-          <button type="button" className={styles.navLink}>
-            <Icon name="menu" />
-            Categories
-          </button>
+          <CategoriesDrawer
+            className={styles.navLink}
+            categories={state.status === 'success' ? state.data : []}
+          />
           <ul className={styles.navList}>
-            {navPlaceholderWidths.map((width, index) => (
-              <li key={index}>
-                <Skeleton shape="text" width={width} />
-              </li>
-            ))}
+            {state.status === 'loading' &&
+              navPlaceholderWidths.map((width, index) => (
+                <li key={index}>
+                  <Skeleton shape="text" width={width} />
+                </li>
+              ))}
+            {state.status === 'success' &&
+              state.data.map((category) => (
+                <li key={`${category.kind}:${category.value}`}>
+                  <Link className={styles.navLink} to={`/store?${category.kind}=${encodeURIComponent(category.value)}`}>
+                    {category.label}
+                  </Link>
+                </li>
+              ))}
           </ul>
-          <Skeleton className={styles.navHighlight} width={160} />
+          <Link to="/store?sort=discount" className={`${styles.navLink} ${styles.navHighlight}`}>
+            Deals
+          </Link>
         </div>
       </nav>
     </header>

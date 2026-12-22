@@ -1,8 +1,19 @@
-// All prices are integer euro cents.
-const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
+// The API's prices are integer euro cents. Components show them with
+// useFormatPrice (settingsStore.ts), in the visitor's currency.
+const formats = new Map<string, Intl.NumberFormat>()
 
-export function formatPrice(cents: number): string {
-  return euro.format(cents / 100)
+// Formats an amount that is already in the given currency.
+export function formatMoney(cents: number, currency: string): string {
+  let format = formats.get(currency)
+  if (!format) {
+    format = new Intl.NumberFormat('en-IE', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+    formats.set(currency, format)
+  }
+  return format.format(cents / 100)
+}
+
+export function convertCents(euroCents: number, rate: number): number {
+  return Math.round(euroCents * rate)
 }
 
 // The whole-percent discount of `price` against `reference`, rounded down

@@ -60,7 +60,7 @@ func run(reset bool) error {
 
 	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if reset {
-			if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, sessions, users, keys, offers, product_images, products, sellers RESTART IDENTITY`); err != nil {
+			if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, sessions, users, keys, offers, product_images, products, search_vocabulary, sellers RESTART IDENTITY`); err != nil {
 				return fmt.Errorf("truncate tables: %w", err)
 			}
 		} else {

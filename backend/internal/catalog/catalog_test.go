@@ -51,7 +51,7 @@ func beginTx(t *testing.T) pgx.Tx {
 	// Cleanup runs after t.Context is cancelled, so roll back with a fresh context.
 	t.Cleanup(func() { _ = tx.Rollback(context.Background()) })
 
-	if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, sessions, users, keys, offers, product_images, products, sellers RESTART IDENTITY`); err != nil {
+	if _, err := tx.Exec(ctx, `TRUNCATE banners, order_items, orders, sessions, users, keys, offers, product_images, products, search_vocabulary, sellers RESTART IDENTITY`); err != nil {
 		t.Fatalf("truncate tables: %v", err)
 	}
 	return tx

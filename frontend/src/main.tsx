@@ -6,8 +6,11 @@ import '@fontsource/metropolis/700.css'
 import './styles/global.scss'
 import App from './App.tsx'
 import { checkSession } from './auth/authStore.ts'
+import { loadSettings } from './settings/settingsStore.ts'
 
 void checkSession()
+// Without them the shop still works, in euros.
+loadSettings().catch(() => {})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -38,43 +38,6 @@ $nav-highlight-height: 36px;
   }
 }
 
-.search {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: $space-xs;
-  height: $control-height-lg;
-  padding-inline: $space-sm;
-  border: 1px solid $color-border-strong;
-  border-radius: $radius-xs;
-  color: $color-text-muted;
-  @include transition(border-color);
-
-  &:focus-within {
-    border-color: $color-primary;
-  }
-
-  input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    border: none;
-    background: none;
-    @include text-label;
-    color: $color-text;
-    outline: none;
-
-    &::placeholder {
-      color: $color-text-muted;
-    }
-  }
-
-  @include below($breakpoint-md) {
-    order: 3;
-    flex-basis: 100%;
-  }
-}
-
 .actions {
   display: flex;
   align-items: center;
@@ -119,13 +82,28 @@ $nav-highlight-height: 36px;
   background: none;
   @include text-label;
   flex-shrink: 0;
+  white-space: nowrap;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
 }
 
 .navList {
   display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
   align-items: center;
   gap: $space-md;
   font-size: $font-size-sm;
+
+  @include below($breakpoint-lg) {
+    gap: $space-xs;
+  }
 
   @include below($breakpoint-md) {
     display: none;
@@ -134,5 +112,13 @@ $nav-highlight-height: 36px;
 
 .navHighlight {
   height: $nav-highlight-height;
-  flex-shrink: 0;
+  margin-left: auto;
+  padding-inline: $space-md;
+  background: $color-sale;
+
+  @include can-hover {
+    &:hover {
+      color: $color-text;
+    }
+  }
 }

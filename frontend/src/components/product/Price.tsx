@@ -1,4 +1,5 @@
-import { discountPercent, formatPrice } from '../../utils/money'
+import { useFormatPrice } from '../../settings/settingsStore'
+import { discountPercent } from '../../utils/money'
 import styles from './Price.module.scss'
 
 type PriceProps = {
@@ -10,6 +11,7 @@ type PriceProps = {
 // A price with the struck-through reference price and discount above it, when
 // there is one.
 function Price({ priceCents, msrpCents, large = false }: PriceProps) {
+  const formatPrice = useFormatPrice()
   const discount = discountPercent(priceCents, msrpCents)
 
   return (

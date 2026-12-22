@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import type { ProductSummary } from '../../api/products'
-import { discountPercent, formatPrice } from '../../utils/money'
+import { useFormatPrice } from '../../settings/settingsStore'
+import { discountPercent } from '../../utils/money'
+import RegionLabel from './RegionLabel'
 import PlatformLogo from '../ui/PlatformLogo'
 import styles from './ProductCard.module.scss'
 
@@ -11,6 +13,7 @@ type ProductCardProps = {
 // A product as Eneba's cards show it: cover, platform badge, name, region and
 // the lowest price, with the discount against the reference price.
 function ProductCard({ product }: ProductCardProps) {
+  const formatPrice = useFormatPrice()
   const discount = discountPercent(product.priceCents, product.msrpCents)
 
   return (
@@ -25,7 +28,7 @@ function ProductCard({ product }: ProductCardProps) {
         </div>
         <div className={styles.body}>
           <h3 className={styles.name}>{product.name}</h3>
-          <span className={styles.region}>{product.regionLabel}</span>
+          <RegionLabel region={product.region} label={product.regionLabel} />
           <div className={styles.price}>
             <span className={styles.from}>
               From

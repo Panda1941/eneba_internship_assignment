@@ -1,0 +1,30 @@
+@use 'tokens' as *;
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2xs;
+  margin-top: $space-xl;
+}
+
+.page {
+  display: grid;
+  place-items: center;
+  min-width: $control-height;
+  height: $control-height;
+  @include text-label;
+  @include transition(background-color);
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-raised;
+    }
+  }
+}
+
+.current,
+.current:hover {
+  background: $color-primary;
+  color: $color-text-on-primary;
+}

@@ -1,0 +1,116 @@
+@use 'tokens' as *;
+
+$dialog-width: 380px;
+
+.trigger {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $space-2xs;
+  padding: $space-2xs 0;
+  border: none;
+  background: none;
+  @include text-label;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+
+  // Phones show only the flag, so the header icons stay on one line.
+  @include below($breakpoint-sm) {
+    display: none;
+  }
+}
+
+.divider {
+  width: 1px;
+  height: $font-size-sm;
+  background: currentColor;
+}
+
+.dialog {
+  width: min(#{$dialog-width}, calc(100vw - #{2 * $container-padding}));
+  padding: 0;
+  border: none;
+  background: $color-bg-page;
+  color: $color-text;
+  box-shadow: $shadow-card;
+
+  &::backdrop {
+    background: $color-bg-overlay;
+  }
+}
+
+.form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  padding: $space-xl;
+}
+
+.close {
+  position: absolute;
+  top: $space-xs;
+  right: $space-xs;
+  display: grid;
+  place-items: center;
+  padding: $space-2xs;
+  border: none;
+  background: none;
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.title {
+  @include text-heading($font-size-xl);
+}
+
+.intro,
+.note {
+  color: $color-text-light;
+  font-size: $font-size-sm;
+}
+
+.error {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  @include text-caption;
+
+  select {
+    height: $control-height;
+    padding-inline: $space-xs;
+    border: none;
+    border-radius: $radius-none;
+    background: $color-bg-surface;
+    color: inherit;
+    font: inherit;
+    font-size: $font-size-sm;
+    cursor: pointer;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-md;
+}

@@ -25,9 +25,9 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [x] Repo skeleton: Go API with health check, React app, Postgres in Docker, migrations on startup
 - [x] AI log export (`docs/ai-logs/`)
 - [x] Data model (migration `00002` and seed script)
-- [ ] Store
+- [x] Store (`GET /api/products`)
 - [x] Homepage (`GET /api/home` layout, one endpoint per block)
-- [ ] Search
+- [x] Search (suggestions in the header, results on the store page)
 - [x] Product page
 - [x] Authentication (email and password)
 - [ ] Checkout (cart page done, payment and orders not started)
@@ -41,7 +41,8 @@ Migration `00002_marketplace_schema.sql`. Normalized: a product has many offers 
 ```
 sellers      id, name, rating
 products     id, slug, name, description, image_url, platform, region, type, release_date,
-             developer, publisher, genres[], msrp_cents
+             developer, publisher, genres[], msrp_cents, search_words[] (generated)
+search_vocabulary  word                                         (filled by a trigger on products)
 offers       id, product_id, seller_id, price_cents                  (unique product + seller)
 keys         id, offer_id, code, status (available/reserved/sold)
 users        id, email (unique, case-insensitive), password_hash
@@ -62,7 +63,7 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 - **A sweeper cancels pending orders 5 minutes past `expires_at`.** The grace period lets a payment that started just before expiry finish. In one transaction it sets the order `cancelled`, its keys back to `available`, and clears `order_items.key_id`.
 - **One order item is one key.** Two copies are two rows. `order_items.key_id` is the only link between a key and an order, and it is unique.
 - **Order items copy the price** at purchase, so old orders stay correct when a seller changes a price.
-- **Search** uses the trigram index on `products.name`. `word_similarity` (`<%`) handles typos: "eldn ring" finds Elden Ring, where plain `similarity` (`%`) does not.
+- **Search** matches words, not whole names. `products.search_words` is generated from the name and platform, and `search_vocabulary` lists every distinct word (see Store and search API).
 - **Homepage blocks** each read their own data: banners from `banners`, best sellers from paid `order_items` counted per product, deals from products whose lowest offer is below `msrp_cents`. The category icon row comes from the platform and type values.
 - **Banners** have a wide image for the active slide and a narrow one for collapsed tiles. Clicking a slide opens `link_url`, an in-app path to the deal it advertises. The seed uses Steam art, so the frontend draws `title` over the image (see Decisions).
 - **Catalog rows are never cascade-deleted.** Offers, keys and order items keep their foreign keys without `ON DELETE CASCADE`, so deleting a product or seller that has sold a key fails instead of erasing order history.
@@ -80,7 +81,28 @@ banners      id, title, image_url, image_narrow_url, link_url, position, active
 | Deals | `GET /api/home/deals` | Lowest in-stock offer below `msrp_cents`, biggest discount percentage first. |
 | New releases | `GET /api/home/new-releases` | Released products (`release_date <= today`), newest first. |
 
-Product rails return 10 products, each with the catalog price (cheapest in-stock offer) and `msrpCents`. Queries live in `backend/internal/catalog`. Each rail block in the layout also carries a `linkUrl` for its "Show all" button: `/store?sort=best-selling`, `/store?sort=discount` and `/store?sort=newest`. The store page has to support those three sort values.
+Product rails return 10 products, each with the catalog price (cheapest in-stock offer) and `msrpCents`. Queries live in `backend/internal/catalog`. Each rail block in the layout also carries a `linkUrl` for its "Show all" button: `/store?sort=best-selling`, `/store?sort=discount` and `/store?sort=newest`.
+
+## Store and search API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/products` | One page (24) of listed products, the total, and the filter options with counts. |
+| `GET /api/search/suggestions?q=` | Up to 5 suggested searches (game titles), the 6 best products and the total, for the search box while typing. |
+| `GET /api/settings` | Countries with the regions that activate there, and currencies with their euro rate. |
+
+`/api/products` takes `q`, `platform`, `region`, `type`, `genre` (each can repeat), `minPrice`, `maxPrice` (cents), `sort` (`relevance`, `best-selling`, `discount`, `newest`, `price-asc`, `price-desc`) and `page`. Values of one filter are alternatives; different filters all have to hold. Each option's count ignores its own filter, so with Steam ticked you still see how many GOG would add. The store page keeps all of this in its own URL. Price limits there are in the currency they were typed in (`currency=PLN`, euros if absent), so 50 zł stays 50 zł.
+
+How a search is resolved (`internal/catalog/search.go`):
+
+1. The query is split into words with the same database function that built the products' words (lower case, no accents or apostrophes). Filler such as "the" and "key" is dropped.
+2. Each word is looked up in the vocabulary as a whole word or the start of one, otherwise as part of one. The vocabulary also holds neighbours joined ("spiderman"), initials ("gta5", "rdr2"), numerals ("civilization 6") and platform names ("ps5").
+3. A word that matches nothing is corrected to the closest word of a product in stock: one edit from 4 letters, two from 6. Swapped neighbours count as one. Words with digits are never corrected.
+4. A product must match every word. Ranking: how exactly the words match, games before DLCs, then keys sold.
+
+Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM ANALYZE` and warm-up: most searches took 65 to 120 ms, very broad ones like "dra" about 300 ms, and the unfiltered catalog about 550 ms. With the demo catalog a search usually takes 10 to 40 ms.
+
+**Known limit:** one query word stands for at most 200 vocabulary words, so in a much larger catalog a one or two letter word can miss some products. The demo catalog has 243 words in total.
 
 ## Product and cart API
 
@@ -154,3 +176,12 @@ Product rails return 10 products, each with the catalog price (cheapest in-stock
 | 2026-12-22 | Passwords hashed with Argon2id at OWASP's minimum settings (`golang.org/x/crypto`), at most 4 at a time. | OWASP's first choice; bcrypt is for legacy systems. Each hash takes 19 MiB, so the cap keeps a burst of sign-ins from exhausting a free-tier server. |
 | 2026-12-22 | The sign-in card says the site is a student demo, not the real Eneba. Keep it. | The page copies Eneba's look and logo and asks for a password, so without the note it would work as a phishing page. |
 | 2026-12-22 | The account menu follows Eneba's layout but lists only Orders and Log out. The bold name is the part of the email before the @. | Balance, cashback, Enebium and wishlist have nothing behind them. Accounts have no username, and a made-up one would never appear anywhere else. |
+| 2026-12-22 | Search matches words against a vocabulary table, with edit distance for typos (`fuzzystrmatch`). Replaces trigram similarity on `products.name`. | Every name ends in "Steam Key GLOBAL", which drowns out similarity on the whole name. Trigrams also miss short typos ("skirym") and can't know "gta 5" or "spiderman". A separate search engine would be another service to host. |
+| 2026-12-22 | Typo correction runs only when the words as typed find nothing. | "war" should not also return everything one letter away. |
+| 2026-12-22 | An unknown word gives no results, with best sellers below, instead of being ignored. | Showing The Witcher for "zelda wild" would look broken. |
+| 2026-12-22 | Database connections set `random_page_cost=1.1` and `jit=off`. Keep them. | With the defaults Postgres skipped the search index: 926 ms instead of 9 ms for one step at 50,000 products. |
+| 2026-12-22 | The store's search, filters, sort and page live in the URL. | Links can be shared and the back button works. |
+| 2026-12-22 | The settings dialog has a country, a language and a currency. The country marks keys that won't activate there; the currency converts shown prices. Checkout charges euros and the cart says so. Language lists only English. | Every control does something real. Charging in other currencies would need stored prices per currency, and translating the site didn't fit the deadline. |
+| 2026-12-22 | Exchange rates are fixed in `catalog/settings.go`, taken from the European Central Bank on the date the dialog shows. | They are only for display, and a live feed would be one more thing that can fail. |
+| 2026-12-22 | "Europe" keys count as working in the United Kingdom. | Our own note says "Activates only in Europe". Real keys vary by publisher. |
+| 2026-12-22 | The search panel, categories drawer, filter boxes and store header follow eneba.com. Product cards and the removable filter tags stay our own. | Paul compared both side by side and picked these. |

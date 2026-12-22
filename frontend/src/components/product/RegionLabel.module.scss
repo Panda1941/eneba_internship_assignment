@@ -1,0 +1,10 @@
+@use 'tokens' as *;
+
+.region {
+  color: $color-success;
+  @include text-caption;
+}
+
+.blocked {
+  color: $color-sale-light;
+}
