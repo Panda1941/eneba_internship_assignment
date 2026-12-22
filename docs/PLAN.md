@@ -96,10 +96,12 @@ How a search is resolved (`internal/catalog/search.go`):
 
 1. The query is split into words with the same database function that built the products' words (lower case, no accents or apostrophes). Filler such as "the" and "key" is dropped.
 2. Each word is looked up in the vocabulary as a whole word or the start of one, otherwise as part of one. The vocabulary also holds neighbours joined ("spiderman"), initials ("gta5", "rdr2"), numerals ("civilization 6") and platform names ("ps5").
-3. A word that matches nothing is corrected to the closest vocabulary word: one edit from 4 letters, two from 6. Swapped neighbours count as one. Words with digits are never corrected.
+3. A word that matches nothing is corrected to the closest word of a product in stock: one edit from 4 letters, two from 6. Swapped neighbours count as one. Words with digits are never corrected.
 4. A product must match every word. Ranking: how exactly the words match, games before DLCs, then keys sold.
 
-Measured with 50,000 made-up products (85,000 words) on a laptop: most searches took about 60 to 140 ms, very short ones like "dra" up to about 300 ms, and the unfiltered catalog about 500 ms. With the demo catalog a search takes 10 to 20 ms.
+Measured with 50,000 made-up products (85,000 words) on a laptop, after `VACUUM ANALYZE` and warm-up: most searches took 65 to 120 ms, very broad ones like "dra" about 300 ms, and the unfiltered catalog about 550 ms. With the demo catalog a search usually takes 10 to 40 ms.
+
+**Known limit:** one query word stands for at most 200 vocabulary words, so in a much larger catalog a one or two letter word can miss some products. The demo catalog has 243 words in total.
 
 ## Product and cart API
 
