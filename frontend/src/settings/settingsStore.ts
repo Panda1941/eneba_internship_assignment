@@ -10,6 +10,8 @@ type Choice = { country?: string; currency?: string }
 
 export type Settings = {
   options: SettingsOptions
+  // The last attempt to load the options failed.
+  failed: boolean
   // Unknown until the options have loaded.
   country?: Country
   currency: Currency
@@ -21,6 +23,7 @@ export const EURO: Currency = { code: 'EUR', name: 'Euro', rate: 1 }
 const listeners = new Set<() => void>()
 let choice = read()
 let options: SettingsOptions = { countries: [], currencies: [EURO], ratesDate: '' }
+let failed = false
 let settings = resolve()
 let loading: Promise<void> | null = null
 
@@ -36,6 +39,7 @@ function read(): Choice {
 function resolve(): Settings {
   return {
     options,
+    failed,
     country: options.countries.find((country) => country.code === choice.country) ?? options.countries[0],
     currency: options.currencies.find((currency) => currency.code === choice.currency) ?? EURO,
   }
@@ -65,10 +69,13 @@ export function loadSettings(): Promise<void> {
   loading ??= getSettings().then(
     (loaded) => {
       options = loaded
+      failed = false
       refresh()
     },
     (error: unknown) => {
       loading = null
+      failed = true
+      refresh()
       throw error
     },
   )

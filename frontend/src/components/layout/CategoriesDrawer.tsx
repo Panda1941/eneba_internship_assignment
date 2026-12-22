@@ -48,17 +48,20 @@ function CategoriesDrawer({ className, categories }: CategoriesDrawerProps) {
           if (target === event.currentTarget || target.closest('a')) event.currentTarget.close()
         }}
       >
-        <div className={styles.header}>
-          <img src={logoUrl} alt="Eneba" />
-          <button type="button" className={styles.close} aria-label="Close" onClick={() => dialogRef.current?.close()}>
-            <Icon name="close" size={20} />
-          </button>
+        {/* Fills the dialog, so only a press on the backdrop hits the dialog itself. */}
+        <div className={styles.content}>
+          <div className={styles.header}>
+            <img src={logoUrl} alt="Eneba" />
+            <button type="button" className={styles.close} aria-label="Close" onClick={() => dialogRef.current?.close()}>
+              <Icon name="close" size={20} />
+            </button>
+          </div>
+          <nav className={styles.groups} aria-label="All categories">
+            <LinkGroup links={shopLinks} />
+            <LinkGroup title="Product type" links={linksOf('type')} />
+            <LinkGroup title="Platform" links={linksOf('platform')} />
+          </nav>
         </div>
-        <nav className={styles.groups} aria-label="All categories">
-          <LinkGroup links={shopLinks} />
-          <LinkGroup title="Product type" links={linksOf('type')} />
-          <LinkGroup title="Platform" links={linksOf('platform')} />
-        </nav>
       </dialog>
     </>
   )

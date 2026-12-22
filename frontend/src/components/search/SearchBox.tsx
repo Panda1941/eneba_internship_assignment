@@ -21,10 +21,7 @@ type Row =
 function toRows(query: string, { queries, products, total }: Suggestions): Row[] {
   if (products.length === 0) return []
   return [
-    // What is already typed is the "all results" row.
-    ...queries
-      .filter((text) => text !== query.toLowerCase())
-      .map((text): Row => ({ kind: 'query', to: storeLink(text), text })),
+    ...queries.map((text): Row => ({ kind: 'query', to: storeLink(text), text })),
     ...products.map((product): Row => ({ kind: 'product', to: `/products/${product.slug}`, product })),
     { kind: 'all', to: storeLink(query), total },
   ]

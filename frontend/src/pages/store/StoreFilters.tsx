@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import type { Currency } from '../../api/settings'
 import type { FacetOption, Facets } from '../../api/store'
+import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
 import type { Settings } from '../../settings/settingsStore'
 import { convertCents } from '../../utils/money'
-import { priceLimit, setPrices, type FilterName } from './storeParams'
+import { parsePrice, priceLimit, setPrices, type FilterName } from './storeParams'
 import styles from './StoreFilters.module.scss'
 
 // Longer lists start folded to this many options.
@@ -114,42 +115,38 @@ function PriceFilter({ min, max, range, currency, onApply }: PriceFilterProps) {
   const [high, setHigh] = useState(max)
 
   const whole = (cents: number, round: (n: number) => number) => String(round(convertCents(cents, currency.rate) / 100))
-  const apply = () => {
-    if (low !== min || high !== max) onApply(low, high)
-  }
+  const changed = parsePrice(low) !== parsePrice(min) || parsePrice(high) !== parsePrice(max)
 
   return (
     <Section title={`Price range (${currency.code})`}>
-      {/* Applies on Enter and when focus leaves the pair, so there is no button to find. */}
       <form
-        className={styles.prices}
         onSubmit={(event) => {
           event.preventDefault()
-          apply()
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) apply()
+          if (changed) onApply(low, high)
         }}
       >
-        <input
-          inputMode="decimal"
-          aria-label="Lowest price"
-          placeholder={range ? whole(range.minCents, Math.floor) : 'Min'}
-          value={low}
-          onChange={(event) => setLow(event.target.value)}
-        />
-        <span aria-hidden="true">–</span>
-        <input
-          inputMode="decimal"
-          aria-label="Highest price"
-          placeholder={range ? whole(range.maxCents, Math.ceil) : 'Max'}
-          value={high}
-          onChange={(event) => setHigh(event.target.value)}
-        />
-        {/* Without a submit button, Enter does nothing in a form with two fields. */}
-        <button type="submit" className="visually-hidden" tabIndex={-1}>
-          Apply
-        </button>
+        <div className={styles.prices}>
+          <input
+            inputMode="decimal"
+            aria-label="Lowest price"
+            placeholder={range ? whole(range.minCents, Math.floor) : 'Min'}
+            value={low}
+            onChange={(event) => setLow(event.target.value)}
+          />
+          <span aria-hidden="true">–</span>
+          <input
+            inputMode="decimal"
+            aria-label="Highest price"
+            placeholder={range ? whole(range.maxCents, Math.ceil) : 'Max'}
+            value={high}
+            onChange={(event) => setHigh(event.target.value)}
+          />
+        </div>
+        {changed && (
+          <Button type="submit" className={styles.apply}>
+            Apply
+          </Button>
+        )}
       </form>
     </Section>
   )

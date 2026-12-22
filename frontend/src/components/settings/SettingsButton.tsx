@@ -51,7 +51,7 @@ function SettingsButton() {
 }
 
 function SettingsForm({ onDone }: { onDone: () => void }) {
-  const { options, country, currency } = useSettings()
+  const { options, failed, country, currency } = useSettings()
   // undefined until changed, so options that load late still show the saved choice.
   const [newCountry, setNewCountry] = useState<string>()
   const [newCurrency, setNewCurrency] = useState<string>()
@@ -75,7 +75,7 @@ function SettingsForm({ onDone }: { onDone: () => void }) {
         Update your settings
       </h2>
       <p className={styles.intro}>We mark keys that don't work in your country and show prices in your currency.</p>
-      {unavailable && (
+      {unavailable && failed && (
         <p className={styles.error} role="alert">
           Couldn't load the options. Close this and try again in a moment.
         </p>

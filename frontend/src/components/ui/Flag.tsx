@@ -36,6 +36,7 @@ const drawn: Record<string, ReactNode> = {
 
 function Flag({ country }: { country: string }) {
   const flag = stripes[country]
+  if (!flag && !drawn[country]) return <span>{country}</span>
   return (
     <svg className={styles.flag} viewBox="0 0 30 30" aria-hidden="true">
       {drawn[country]}

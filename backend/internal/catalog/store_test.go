@@ -217,6 +217,9 @@ func TestSuggestedSearches(t *testing.T) {
 	if want := []string{"elden ring", "elden ring shadow of the erdtree"}; !slices.Equal(got.Queries, want) {
 		t.Errorf("Queries = %q, want %q", got.Queries, want)
 	}
+	if typed, err := Suggest(t.Context(), tx, "Elden  Ring!", 5, 5); err != nil || slices.Contains(typed.Queries, "elden ring") {
+		t.Errorf("suggests what was typed: %q (error %v)", typed.Queries, err)
+	}
 	for _, query := range got.Queries {
 		if page, err := Browse(t.Context(), tx, StoreQuery{Search: query, PageSize: 5}); err != nil || page.Total == 0 {
 			t.Errorf("suggested search %q finds %d products (error %v)", query, page.Total, err)

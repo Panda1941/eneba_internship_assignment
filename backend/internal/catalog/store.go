@@ -170,7 +170,8 @@ func Suggest(ctx context.Context, db Querier, query string, queryLimit, productL
 		return result, fmt.Errorf("count suggestions: %w", err)
 	}
 
-	// One title covers every platform and region of a game.
+	// One title covers every platform and region of a game. The query itself is
+	// left out: searching for it is what the visitor is already doing.
 	args = nil
 	rows, err = db.Query(ctx, `
 		WITH `+listedMatching(found, &args)+`,
@@ -179,6 +180,7 @@ func Suggest(ctx context.Context, db Querier, query string, queryLimit, productL
 		FROM listed l
 		LEFT JOIN sales s ON s.product_id = l.id
 		GROUP BY title
+		HAVING search_normalize(regexp_replace(min(l.name), `+args.add(platformSuffix)+`, '')) <> search_normalize(`+args.add(query)+`)
 		ORDER BY max(l.score) DESC, bool_or(l.type = 'game') DESC, coalesce(sum(s.sold), 0) DESC, title
 		LIMIT `+args.add(queryLimit), args...)
 	if err != nil {

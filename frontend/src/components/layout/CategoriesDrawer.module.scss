@@ -36,6 +36,10 @@ $logo-height: 32px;
   }
 }
 
+.content {
+  min-height: 100%;
+}
+
 .header {
   display: flex;
   align-items: center;

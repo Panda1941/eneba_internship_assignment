@@ -48,10 +48,11 @@ const facetOf: Record<FilterName, keyof Omit<Facets, 'price'>> = {
 
 // What the list is, for the title and breadcrumb: the one platform or product
 // type picked, or the shop section the sort order stands for.
-function categoryLabel(params: URLSearchParams, facets: Facets): string {
+// undefined while the list for a newly picked category is still loading.
+function categoryLabel(params: URLSearchParams, facets: Facets): string | undefined {
   const picked = [
-    ...params.getAll('platform').map((value) => facets.platforms.find((option) => option.value === value)?.label ?? value),
-    ...params.getAll('type').map((value) => facets.types.find((option) => option.value === value)?.label ?? value),
+    ...params.getAll('platform').map((value) => facets.platforms.find((option) => option.value === value)?.label),
+    ...params.getAll('type').map((value) => facets.types.find((option) => option.value === value)?.label),
   ]
   if (picked.length === 1) return picked[0]
   return (picked.length === 0 && sectionTitles[params.get('sort') ?? '']) || ALL_PRODUCTS
@@ -98,7 +99,8 @@ function StorePage() {
   const updating = state.status === 'success' && state.data.key !== key
   const chips = activeFilters(params, settings, result?.facets)
 
-  const title = query ? `Results for “${query}”` : result && categoryLabel(params, result.facets)
+  const category = result ? categoryLabel(params, result.facets) : state.status === 'error' ? ALL_PRODUCTS : undefined
+  const title = query ? `Results for “${query}”` : category
   useDocumentTitle(query ? `Search: ${query}` : (title ?? 'Store'))
   const options = sortOptions(query !== '')
   const sort = options.find((option) => option.value === params.get('sort'))?.value ?? (query ? 'relevance' : 'best-selling')

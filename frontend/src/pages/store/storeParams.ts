@@ -67,10 +67,11 @@ export function toApiParams(params: URLSearchParams, currencies: Currency[]): UR
   const rate = currencies.find((currency) => currency.code === priceCurrency(params))?.rate
   const min = parsePrice(params.get('minPrice'))
   const max = parsePrice(params.get('maxPrice'))
+  const limit = (euroCents: number) => String(Math.min(Math.max(0, euroCents), MAX_PRICE_CENTS))
   if (rate) {
     // The euro prices that, converted and rounded as the cards show them, stay within the limits.
-    if (min !== null) api.set('minPrice', String(Math.max(0, Math.ceil((min - 0.5) / rate))))
-    if (max !== null) api.set('maxPrice', String(Math.ceil((max + 0.5) / rate) - 1))
+    if (min !== null) api.set('minPrice', limit(Math.ceil((min - 0.5) / rate)))
+    if (max !== null) api.set('maxPrice', limit(Math.ceil((max + 0.5) / rate) - 1))
   }
   const sort = params.get('sort')
   if (sort && sortOptions(query !== '').some((option) => option.value === sort)) api.set('sort', sort)
