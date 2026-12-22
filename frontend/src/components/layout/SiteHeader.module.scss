@@ -95,10 +95,15 @@ $nav-highlight-height: 36px;
 .navList {
   display: flex;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
+  scrollbar-width: none;
   align-items: center;
   gap: $space-md;
   font-size: $font-size-sm;
+
+  @include below($breakpoint-lg) {
+    gap: $space-xs;
+  }
 
   @include below($breakpoint-md) {
     display: none;

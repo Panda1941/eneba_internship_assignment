@@ -5,6 +5,7 @@ import { MAX_QUERY_LENGTH } from '../../api/store'
 // cents in the API.
 
 const MAX_PRICE_CENTS = 100_000_000
+const MAX_FILTER_VALUES = 30
 
 export const filterNames = ['type', 'platform', 'region', 'genre'] as const
 export type FilterName = (typeof filterNames)[number]
@@ -35,7 +36,7 @@ export function parsePrice(text: string | null): number | null {
 }
 
 export function searchQuery(params: URLSearchParams): string {
-  return (params.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH)
+  return (params.get('q') ?? '').replaceAll('\0', '').trim().slice(0, MAX_QUERY_LENGTH)
 }
 
 // The API request for a store URL. Values the API would refuse (from a link
@@ -45,7 +46,8 @@ export function toApiParams(params: URLSearchParams): URLSearchParams {
   const query = searchQuery(params)
   if (query) api.set('q', query)
   for (const name of filterNames) {
-    for (const value of params.getAll(name)) api.append(name, value)
+    const values = new Set(params.getAll(name).filter((value) => !value.includes('\0')))
+    for (const value of [...values].slice(0, MAX_FILTER_VALUES)) api.append(name, value)
   }
   for (const name of ['minPrice', 'maxPrice'] as const) {
     const cents = parsePrice(params.get(name))

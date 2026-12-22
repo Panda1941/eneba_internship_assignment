@@ -30,9 +30,10 @@ function SearchForm({ initial }: { initial: string }) {
   const [active, setActive] = useState(-1)
   const [found, setFound] = useState<{ query: string; data: Suggestions } | null>(null)
   const query = text.trim()
+  const upToDate = found?.query === query
 
   useEffect(() => {
-    if (!open || !query) return
+    if (!open || !query || upToDate) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
       getSuggestions(query, controller.signal).then(
@@ -51,11 +52,13 @@ function SearchForm({ initial }: { initial: string }) {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [open, query])
+  }, [open, query, upToDate])
 
   const products = found?.data.products ?? []
   const showPanel = open && query !== '' && found !== null
   const rowCount = products.length > 0 ? products.length + 1 : 0
+  // Rows left over from the previous text stay visible but can't be picked with the keyboard.
+  const canPick = upToDate && rowCount > 0
   const rowId = (index: number) => `${listId}-${index}`
 
   function close() {
@@ -111,7 +114,7 @@ function SearchForm({ initial }: { initial: string }) {
             // Escape would also empty a search input; the first press only closes the list.
             event.preventDefault()
             close()
-          } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && rowCount > 0) {
+          } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && canPick) {
             event.preventDefault()
             setOpen(true)
             const step = event.key === 'ArrowDown' ? 1 : -1

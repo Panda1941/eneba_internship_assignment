@@ -180,3 +180,33 @@ func TestBrowseSorts(t *testing.T) {
 		}
 	}
 }
+
+// A product nobody can buy must not stop a typo from being corrected.
+func TestSearchIgnoresSoldOutProducts(t *testing.T) {
+	tx := beginTx(t)
+	seedStore(t, tx)
+	// Sold out: "Elder Rings" fits "elder ring" literally, "Skirim" is closest to "skirym".
+	for _, name := range []string{"Elder Rings Steam Key GLOBAL", "Skirim Steam Key GLOBAL"} {
+		if _, err := tx.Exec(t.Context(), `
+			INSERT INTO products (slug, name, image_url, platform, region, type)
+			VALUES ($1, $1, 'x', 'steam', 'global', 'game')`, name); err != nil {
+			t.Fatalf("insert %s: %v", name, err)
+		}
+	}
+	for query, want := range map[string]string{"elder ring": "elden", "skirym": "skyrim"} {
+		page, err := Browse(t.Context(), tx, StoreQuery{Search: query, PageSize: 1})
+		if err != nil {
+			t.Fatalf("Browse: %v", err)
+		}
+		if got := slugs(page.Products); !slices.Equal(got, []string{want}) {
+			t.Errorf("%q found %v, want %s", query, got, want)
+		}
+	}
+}
+
+func TestSplitUnknownStaysWithinLimit(t *testing.T) {
+	got := splitUnknown([]term{{token: "a1b2c3d4e5f6"}, {token: "a1"}, {token: "g7"}})
+	if want := []string{"a", "1", "b", "2", "c", "3", "d", "4"}; !slices.Equal(got, want) {
+		t.Errorf("splitUnknown = %v, want %v", got, want)
+	}
+}

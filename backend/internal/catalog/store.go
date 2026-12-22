@@ -135,8 +135,8 @@ func Browse(ctx context.Context, db Querier, q StoreQuery) (StorePage, error) {
 	if err != nil {
 		return result, err
 	}
-	if found != nil && len(result.Products) > 0 {
-		result.CorrectedQuery, err = found.correctionFor(ctx, db, result.Products[0].ID)
+	if found != nil {
+		result.CorrectedQuery, err = found.correctionFor(ctx, db)
 	}
 	return result, err
 }

@@ -64,7 +64,7 @@ func resolveSearch(ctx context.Context, db Querier, query string) (*search, erro
 	}
 
 	// "civ6" is no word's start, but "civ" and "6" are.
-	if split := splitUnknown(terms); len(split) != len(terms) {
+	if split := splitUnknown(terms); !slices.Equal(split, tokens) {
 		if terms, err = literalTerms(ctx, db, split); err != nil {
 			return nil, err
 		}
@@ -251,7 +251,9 @@ func typoTerm(ctx context.Context, db Querier, token string) (term, error) {
 				) AS distance
 				FROM search_vocabulary
 			) measured
-			WHERE distance IN (2, 3) OR (distance = 4 AND $4::int = 2 AND left(word, 1) = left($1, 1))
+			WHERE (distance IN (2, 3) OR (distance = 4 AND $4::int = 2 AND left(word, 1) = left($1, 1)))
+			  -- The vocabulary keeps words of products that are gone or sold out.
+			  AND EXISTS (SELECT 1 FROM products p WHERE p.search_words @> ARRAY[word] AND `+inStock+`)
 		) ranked
 		WHERE place = 1
 		-- A dropped letter is likelier than an extra one: "huntr" is hunter before hunt.
@@ -283,23 +285,28 @@ func neighbourSwaps(token string) []string {
 }
 
 // splitUnknown returns the terms' tokens, with those that matched nothing cut
-// where letters meet digits.
+// where letters meet digits, still without repeats and within maxSearchTokens.
 func splitUnknown(terms []term) []string {
 	var tokens []string
+	add := func(token string) {
+		if len(tokens) < maxSearchTokens && !slices.Contains(tokens, token) {
+			tokens = append(tokens, token)
+		}
+	}
 	for _, t := range terms {
 		if len(t.words) > 0 {
-			tokens = append(tokens, t.token)
+			add(t.token)
 			continue
 		}
 		start := 0
 		runes := []rune(t.token)
 		for i := 1; i < len(runes); i++ {
 			if unicode.IsDigit(runes[i]) != unicode.IsDigit(runes[i-1]) {
-				tokens = append(tokens, string(runes[start:i]))
+				add(string(runes[start:i]))
 				start = i
 			}
 		}
-		tokens = append(tokens, string(runes[start:]))
+		add(string(runes[start:]))
 	}
 	return tokens
 }
@@ -325,25 +332,40 @@ func (s *search) score(args *queryArgs) string {
 	return strings.Join(parts, " + ")
 }
 
-// correctionFor is s.correction for the product with this id.
-func (s *search) correctionFor(ctx context.Context, db Querier, productID int64) (string, error) {
+// correctionFor words the correction after the best match, so it stays the
+// same whatever the sort order, page or filters.
+func (s *search) correctionFor(ctx context.Context, db Querier) (string, error) {
 	if !slices.ContainsFunc(s.terms, func(t term) bool { return t.typo }) {
 		return "", nil
 	}
-	rows, err := db.Query(ctx, `SELECT search_words FROM products WHERE id = $1`, productID)
+	var args queryArgs
+	rows, err := db.Query(ctx, `
+		SELECT p.search_words FROM products p
+		WHERE `+s.where(&args)+` AND `+inStock+`
+		ORDER BY `+s.score(&args)+` DESC, p.id
+		LIMIT 1`, args...)
 	if err != nil {
 		return "", fmt.Errorf("query corrected words: %w", err)
 	}
-	words, err := pgx.CollectExactlyOneRow(rows, pgx.RowTo[[]string])
+	best, err := pgx.CollectRows(rows, pgx.RowTo[[]string])
 	if err != nil {
 		return "", fmt.Errorf("read corrected words: %w", err)
 	}
-	return s.correction(words), nil
+	if len(best) == 0 {
+		return "", nil
+	}
+	return s.correction(best[0]), nil
 }
 
+// inStock is the SQL condition that some offer of product p has an available key.
+const inStock = `EXISTS (
+	SELECT 1 FROM offers o JOIN keys k ON k.offer_id = o.id
+	WHERE o.product_id = p.id AND k.status = 'available')`
+
+// anyProduct reports whether the search finds a product in stock.
 func anyProduct(ctx context.Context, db Querier, s *search) (bool, error) {
 	var args queryArgs
-	rows, err := db.Query(ctx, `SELECT EXISTS (SELECT 1 FROM products p WHERE `+s.where(&args)+`)`, args...)
+	rows, err := db.Query(ctx, `SELECT EXISTS (SELECT 1 FROM products p WHERE `+s.where(&args)+` AND `+inStock+`)`, args...)
 	if err != nil {
 		return false, fmt.Errorf("check search: %w", err)
 	}
