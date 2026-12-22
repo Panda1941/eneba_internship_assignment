@@ -1,0 +1,119 @@
+@use 'tokens' as *;
+
+$cover-width: 36px;
+$cover-height: 48px;
+
+.search {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: $control-height-lg;
+  border: 1px solid $color-border-strong;
+  border-radius: $radius-xs;
+  color: $color-text-muted;
+  @include transition(border-color);
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 $space-sm 0 0;
+    border: none;
+    background: none;
+    @include text-label;
+    color: $color-text;
+    outline: none;
+
+    &::placeholder {
+      color: $color-text-muted;
+    }
+  }
+
+  @include below($breakpoint-md) {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+
+.submit {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding-inline: $space-sm $space-xs;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.panel {
+  position: absolute;
+  inset: calc(100% + #{$space-2xs}) 0 auto;
+  z-index: $z-dropdown;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: $color-bg-raised;
+  color: $color-text;
+  box-shadow: $shadow-card;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-xs $space-sm;
+
+  @include can-hover {
+    &:hover {
+      background: $color-bg-page;
+    }
+  }
+}
+
+.active {
+  background: $color-bg-page;
+}
+
+.cover {
+  flex-shrink: 0;
+  width: $cover-width;
+  height: $cover-height;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $space-2xs;
+  min-width: 0;
+}
+
+.name {
+  @include text-label;
+}
+
+.meta {
+  color: $color-text-light;
+  @include text-caption;
+}
+
+.price {
+  font-size: $font-size-sm;
+}
+
+.all {
+  justify-content: center;
+  padding-block: $space-sm;
+  color: $color-primary;
+  @include text-label;
+}
+
+.none {
+  padding: $space-md;
+  font-size: $font-size-sm;
+}

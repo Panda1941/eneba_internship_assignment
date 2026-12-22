@@ -1,0 +1,149 @@
+@use 'tokens' as *;
+
+$filters-width: 240px;
+$card-min-width: 180px;
+$card-min-width-sm: 140px;
+
+.page {
+  @include container;
+  padding-block: $space-lg $space-3xl;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-bottom: $space-lg;
+
+  @include below($breakpoint-sm) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  min-height: $font-size-sm * $line-height-base;
+  margin-top: $space-2xs;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+
+  strong {
+    color: $color-text;
+  }
+}
+
+.sort {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $space-xs;
+  @include text-label;
+
+  select {
+    flex: 1;
+    height: $control-height;
+    padding-inline: $space-xs;
+    border: 1px solid $color-border-strong;
+    border-radius: $radius-none;
+    background: $color-bg-surface;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: $filters-width minmax(0, 1fr);
+  gap: $space-lg;
+  align-items: start;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-md;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+
+  @include below($breakpoint-md) {
+    display: none;
+  }
+}
+
+.filters.open {
+  display: flex;
+}
+
+.columns .filtersToggle {
+  display: none;
+
+  @include below($breakpoint-md) {
+    display: inline-flex;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($card-min-width, 1fr));
+  gap: $space-md;
+  @include transition(opacity);
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: repeat(auto-fill, minmax($card-min-width-sm, 1fr));
+    gap: $space-xs;
+  }
+}
+
+.updating {
+  opacity: 0.5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-bottom: $space-md;
+}
+
+.chip,
+.clear {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: $space-xs;
+  border: none;
+  background: $color-bg-raised;
+  @include text-caption;
+}
+
+.clear {
+  background: none;
+  color: $color-primary;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-sm;
+  padding-block: $space-3xl;
+  text-align: center;
+
+  p {
+    color: $color-text-soft;
+  }
+}
+
+// The rail brings its own side padding.
+.fallback {
+  margin-inline: -$container-padding;
+}

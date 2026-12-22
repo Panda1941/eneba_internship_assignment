@@ -8,6 +8,7 @@ import CartPage from './pages/cart/CartPage'
 import HomePage from './pages/home/HomePage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
 import ProductPage from './pages/product/ProductPage'
+import StorePage from './pages/store/StorePage'
 
 function StoreLayout() {
   return (
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
     element: <StoreLayout />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/store', element: <StorePage /> },
       { path: '/products/:slug', element: <ProductPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
