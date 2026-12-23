@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router'
+import { createBrowserRouter, Outlet, ScrollRestoration, type Location } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import RequireUser from './auth/RequireUser'
 import CheckoutHeader, { type CheckoutStep } from './components/layout/CheckoutHeader'
@@ -7,6 +7,7 @@ import SiteHeader from './components/layout/SiteHeader'
 import AuthPage from './pages/auth/AuthPage'
 import CartPage from './pages/cart/CartPage'
 import CheckoutPage from './pages/checkout/CheckoutPage'
+import ErrorPage from './pages/error/ErrorPage'
 import HomePage from './pages/home/HomePage'
 import NotFoundPage from './pages/not-found/NotFoundPage'
 import CheckoutSuccessPage from './pages/orders/CheckoutSuccessPage'
@@ -16,13 +17,20 @@ import ProductPage from './pages/product/ProductPage'
 import StorePage from './pages/store/StorePage'
 import WishlistPage from './pages/wishlist/WishlistPage'
 
+// A page opened from outside the app (a typed address, the way back from Stripe)
+// always gets the key "default". Without the path, all of them would share one
+// saved position, and the next page would open scrolled down.
+function scrollKey({ key, pathname, search }: Location) {
+  return key === 'default' ? pathname + search : key
+}
+
 function StoreLayout() {
   return (
     <>
       <SiteHeader />
       <Outlet />
       <SiteFooter />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </>
   )
 }
@@ -35,7 +43,7 @@ function CheckoutLayout({ step }: { step: CheckoutStep }) {
       <CheckoutHeader current={step} />
       <Outlet />
       <SiteFooter />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </>
   )
 }
@@ -45,51 +53,56 @@ function AuthLayout() {
   return (
     <>
       <Outlet />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </>
   )
 }
 
 const router = createBrowserRouter([
   {
-    element: <StoreLayout />,
+    errorElement: <ErrorPage />,
     children: [
-      { path: '/', element: <HomePage /> },
-      { path: '/store', element: <StorePage /> },
-      { path: '/products/:slug', element: <ProductPage /> },
+      {
+        element: <StoreLayout />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/store', element: <StorePage /> },
+          { path: '/products/:slug', element: <ProductPage /> },
+          {
+            element: <RequireUser />,
+            children: [
+              { path: '/orders', element: <OrdersPage /> },
+              { path: '/orders/:id', element: <OrderPage /> },
+              { path: '/wishlist', element: <WishlistPage /> },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        element: <CheckoutLayout step={0} />,
+        children: [{ path: '/cart', element: <CartPage /> }],
+      },
       {
         element: <RequireUser />,
         children: [
-          { path: '/orders', element: <OrdersPage /> },
-          { path: '/orders/:id', element: <OrderPage /> },
-          { path: '/wishlist', element: <WishlistPage /> },
+          {
+            element: <CheckoutLayout step={1} />,
+            children: [{ path: '/checkout', element: <CheckoutPage /> }],
+          },
+          {
+            element: <CheckoutLayout step={2} />,
+            children: [{ path: '/checkout/success', element: <CheckoutSuccessPage /> }],
+          },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
-  {
-    element: <CheckoutLayout step={0} />,
-    children: [{ path: '/cart', element: <CartPage /> }],
-  },
-  {
-    element: <RequireUser />,
-    children: [
       {
-        element: <CheckoutLayout step={1} />,
-        children: [{ path: '/checkout', element: <CheckoutPage /> }],
+        element: <AuthLayout />,
+        children: [
+          { path: '/login', element: <AuthPage mode="login" /> },
+          { path: '/register', element: <AuthPage mode="register" /> },
+        ],
       },
-      {
-        element: <CheckoutLayout step={2} />,
-        children: [{ path: '/checkout/success', element: <CheckoutSuccessPage /> }],
-      },
-    ],
-  },
-  {
-    element: <AuthLayout />,
-    children: [
-      { path: '/login', element: <AuthPage mode="login" /> },
-      { path: '/register', element: <AuthPage mode="register" /> },
     ],
   },
 ])

@@ -17,11 +17,13 @@ type CategoriesDrawerProps = {
   // Style of the button that opens it.
   className: string
   categories: Category[]
+  // Shows only the menu icon, for the phone header.
+  iconOnly?: boolean
 }
 
 // The "Categories" button and the panel it opens at the left edge. A modal
 // dialog handles Escape, focus and the backdrop.
-function CategoriesDrawer({ className, categories }: CategoriesDrawerProps) {
+function CategoriesDrawer({ className, categories, iconOnly = false }: CategoriesDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const linksOf = (kind: Category['kind']) =>
     categories
@@ -34,9 +36,15 @@ function CategoriesDrawer({ className, categories }: CategoriesDrawerProps) {
 
   return (
     <>
-      <button type="button" className={className} aria-haspopup="dialog" onClick={() => dialogRef.current?.showModal()}>
-        <Icon name="menu" />
-        Categories
+      <button
+        type="button"
+        className={className}
+        aria-label="Categories"
+        aria-haspopup="dialog"
+        onClick={() => dialogRef.current?.showModal()}
+      >
+        <Icon name="menu" size={iconOnly ? 26 : undefined} />
+        {!iconOnly && 'Categories'}
       </button>
       <dialog
         ref={dialogRef}

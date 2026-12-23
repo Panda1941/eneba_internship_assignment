@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { getCategories, type Category } from '../../../api/home'
 import BlockError from '../../../components/ui/BlockError'
@@ -75,6 +75,19 @@ export function CategoriesSkeleton() {
 
 function CategoriesRow({ children, busy = false }: { children: ReactNode; busy?: boolean }) {
   const listRef = useRef<HTMLUListElement>(null)
+  const [overflows, setOverflows] = useState(false)
+
+  // The arrows are only there when the row doesn't fit.
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    // A pixel of slack absorbs subpixel rounding.
+    const update = () => setOverflows(list.scrollWidth > list.clientWidth + 1)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [])
 
   function scroll(direction: 1 | -1) {
     const list = listRef.current
@@ -83,15 +96,19 @@ function CategoriesRow({ children, busy = false }: { children: ReactNode; busy?:
 
   return (
     <nav className={styles.wrapper} aria-label="Popular categories" aria-busy={busy}>
-      <button type="button" className={styles.arrow} aria-label="Previous categories" onClick={() => scroll(-1)}>
-        <Icon name="chevron-left" />
-      </button>
+      {overflows && (
+        <button type="button" className={styles.arrow} aria-label="Previous categories" onClick={() => scroll(-1)}>
+          <Icon name="chevron-left" />
+        </button>
+      )}
       <ul ref={listRef} className={styles.list}>
         {children}
       </ul>
-      <button type="button" className={styles.arrow} aria-label="Next categories" onClick={() => scroll(1)}>
-        <Icon name="chevron-right" />
-      </button>
+      {overflows && (
+        <button type="button" className={styles.arrow} aria-label="Next categories" onClick={() => scroll(1)}>
+          <Icon name="chevron-right" />
+        </button>
+      )}
     </nav>
   )
 }
