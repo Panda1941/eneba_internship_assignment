@@ -141,7 +141,7 @@ function SearchForm({ initial }: { initial: string }) {
           aria-expanded={showPanel && rowCount > 0}
           aria-controls={listId}
           aria-activedescendant={showPanel && active >= 0 ? rowId(active) : undefined}
-          placeholder="Search for games, top-ups and more"
+          placeholder="Search for games"
           autoComplete="off"
           maxLength={MAX_QUERY_LENGTH}
           value={text}

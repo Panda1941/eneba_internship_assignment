@@ -1,6 +1,8 @@
 @use 'tokens' as *;
 
 $logo-height: 50px;
+$logo-height-sm: 32px;
+$top-height-sm: 56px;
 $nav-highlight-height: 36px;
 
 .header {
@@ -8,11 +10,6 @@ $nav-highlight-height: 36px;
   top: 0;
   z-index: $z-header;
   background: $color-bg-page;
-
-  // The wrapped mobile header is too tall to pin.
-  @include below($breakpoint-md) {
-    position: static;
-  }
 }
 
 .top {
@@ -22,10 +19,38 @@ $nav-highlight-height: 36px;
   gap: $space-md;
   height: $header-height;
 
+  // One row of icons, as on eneba.com. An open search box wraps below it.
   @include below($breakpoint-md) {
     flex-wrap: wrap;
+    gap: 0 $space-xs;
     height: auto;
-    padding-block: $space-sm;
+    min-height: $top-height-sm;
+  }
+}
+
+.search {
+  display: contents;
+
+  @include below($breakpoint-md) {
+    display: none;
+    order: 1;
+    flex: 1 0 100%;
+    padding-bottom: $space-xs;
+  }
+}
+
+.searchOpen {
+  @include below($breakpoint-md) {
+    display: block;
+  }
+}
+
+// Narrow screens find it in the footer.
+.settings {
+  display: contents;
+
+  @include below($breakpoint-md) {
+    display: none;
   }
 }
 
@@ -35,6 +60,10 @@ $nav-highlight-height: 36px;
   img {
     height: $logo-height;
     width: auto;
+
+    @include below($breakpoint-md) {
+      height: $logo-height-sm;
+    }
   }
 }
 
@@ -43,6 +72,10 @@ $nav-highlight-height: 36px;
   align-items: center;
   gap: $space-sm;
   margin-left: auto;
+
+  @include below($breakpoint-md) {
+    gap: $space-2xs;
+  }
 }
 
 .iconButton {
@@ -60,8 +93,21 @@ $nav-highlight-height: 36px;
   }
 }
 
+// After .iconButton, whose display it overrides.
+.narrowOnly {
+  display: none;
+
+  @include below($breakpoint-md) {
+    display: grid;
+  }
+}
+
 .nav {
   background: $color-bg-surface;
+
+  @include below($breakpoint-md) {
+    display: none;
+  }
 }
 
 .navInner {
@@ -103,10 +149,6 @@ $nav-highlight-height: 36px;
 
   @include below($breakpoint-lg) {
     gap: $space-xs;
-  }
-
-  @include below($breakpoint-md) {
-    display: none;
   }
 }
 
