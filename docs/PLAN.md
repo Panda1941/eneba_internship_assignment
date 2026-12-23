@@ -33,7 +33,7 @@ Purchase flow: Homepage or Search → Product page → Cart → Checkout (sign-i
 - [x] Checkout (Stripe test payment, key delivery, order history)
 - [x] Wishlist (heart on the product page, `/wishlist`)
 - [ ] Eneba styling (design tokens done)
-- [ ] Deployment on Railway
+- [x] Deployment on Railway
 
 ## Data model
 
@@ -145,7 +145,7 @@ All but the first and last need a signed-in user. Someone else's order answers 4
 - **Three things can complete an order:** the webhook, the buyer's return to `/checkout/success`, and the sweeper. All ask Stripe for the real state and go through one function that locks the order row, so doing it twice changes nothing.
 - **Cancelling closes the Stripe page before releasing the keys.** The other way round, a buyer could pay for a key that was just sold to someone else.
 - **Going back from Stripe,** with its link or the browser's button, lands on `/checkout?cancelled=<id>`, which cancels that order first. Otherwise the buyer's own reservation could make the last key look sold out. A buyer who just closes the payment tab gets a notice in the cart that links to the unpaid order.
-- **Webhook on Railway:** add an endpoint for `https://<api>/api/stripe/webhook` in the Stripe dashboard with the events `checkout.session.completed` and `checkout.session.expired`, and set its secret as `STRIPE_WEBHOOK_SECRET`.
+- **Webhook on Railway:** set up on 2026-12-23. To redo it, add an endpoint for `https://<api>/api/stripe/webhook` in the Stripe dashboard with the events `checkout.session.completed` and `checkout.session.expired`, and set its secret as `STRIPE_WEBHOOK_SECRET`.
 - **Known limitations:** no refunds or key replacement from the UI, no emails, and no limit on how often one account can start a checkout.
 
 ## Wishlist API
@@ -232,3 +232,5 @@ Adding or removing twice changes nothing. A guest who clicks the heart goes to t
 | 2026-12-22 | Wishlist counts are counted from `wishlist_items`, not kept in a column on `products`. | One source, so the number can't drift. An index on `product_id` keeps it cheap. |
 | 2026-12-22 | The seed gives its 25 demo buyers wishlists. | Like the seeded orders behind best sellers: without them every count would be 0. |
 | 2026-12-22 | No recommendations or "most wishlisted" list yet, and no "Notification settings" button. | The brief doesn't ask for recommendations, and we send no notifications. The data for a "most wishlisted" block is there. |
+| 2026-12-23 | All three Railway services run in Europe West, not the default US region. | The visitors are in Europe, and the API and database have to stay in the same region to keep queries fast. |
+| 2026-12-23 | The production database has no public address. Demo data was seeded through a temporary TCP proxy, since removed. | Only the API needs the database, over Railway's private network. |

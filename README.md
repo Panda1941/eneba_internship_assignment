@@ -2,6 +2,8 @@
 
 An Eneba-style marketplace for digital game keys: a React + TypeScript frontend, a Go REST API and PostgreSQL.
 
+**Live demo:** https://frontend-production-8bc72999.up.railway.app (Stripe test mode, no real money)
+
 - `backend/`: Go API
 - `frontend/`: React app (Vite)
 - `docs/PLAN.md`: scope, status and decisions
