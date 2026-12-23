@@ -29,6 +29,19 @@
   font-size: $font-size-sm;
 }
 
+.blocked {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+
+  svg {
+    flex-shrink: 0;
+    color: $color-sale-light;
+  }
+}
+
 .actions {
   display: flex;
   gap: $space-xs;

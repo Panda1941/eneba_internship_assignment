@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import logoUrl from '../../assets/eneba-logo.svg'
 import { getCategories } from '../../api/home'
 import { useRequest } from '../../hooks/useRequest'
@@ -19,17 +20,48 @@ const navPlaceholderWidths = [70, 90, 80, 70, 50, 80, 60, 90]
 function SiteHeader() {
   const { state } = useRequest((signal) => getCategories(CATEGORIES_SOURCE, signal), CATEGORIES_SOURCE)
 
+  const categories = state.status === 'success' ? state.data : []
+  // Narrow screens hide the search box behind an icon. Remembering the page it
+  // was opened on closes it again when a search leads to another one.
+  const { key: page } = useLocation()
+  const [searchOpenOn, setSearchOpenOn] = useState<string | null>(null)
+  const searchOpen = searchOpenOn === page
+  const searchRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.querySelector('input')?.focus()
+  }, [searchOpen])
+
   return (
     <header className={styles.header}>
       <div className={styles.top}>
+        <CategoriesDrawer className={`${styles.iconButton} ${styles.narrowOnly}`} categories={categories} iconOnly />
         <Link to="/" className={styles.logo}>
           <img src={logoUrl} alt="Eneba home" />
         </Link>
 
-        <SearchBox />
-        <SettingsButton />
+        <div
+          ref={searchRef}
+          id="header-search"
+          className={[styles.search, searchOpen && styles.searchOpen].filter(Boolean).join(' ')}
+        >
+          <SearchBox />
+        </div>
+        <div className={styles.settings}>
+          <SettingsButton />
+        </div>
 
         <div className={styles.actions}>
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.narrowOnly}`}
+            aria-label={searchOpen ? 'Close search' : 'Open search'}
+            aria-expanded={searchOpen}
+            aria-controls="header-search"
+            onClick={() => setSearchOpenOn(searchOpen ? null : page)}
+          >
+            <Icon name={searchOpen ? 'close' : 'search'} size={26} />
+          </button>
           <Link to="/wishlist" className={styles.iconButton} aria-label="Wishlist">
             <Icon name="heart" size={26} />
           </Link>
@@ -40,10 +72,7 @@ function SiteHeader() {
 
       <nav className={styles.nav} aria-label="Categories">
         <div className={styles.navInner}>
-          <CategoriesDrawer
-            className={styles.navLink}
-            categories={state.status === 'success' ? state.data : []}
-          />
+          <CategoriesDrawer className={styles.navLink} categories={categories} />
           <ul className={styles.navList}>
             {state.status === 'loading' &&
               navPlaceholderWidths.map((width, index) => (

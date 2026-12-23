@@ -24,11 +24,6 @@ $dialog-width: 380px;
   display: flex;
   align-items: center;
   gap: $space-2xs;
-
-  // Phones show only the flag, so the header icons stay on one line.
-  @include below($breakpoint-sm) {
-    display: none;
-  }
 }
 
 .divider {

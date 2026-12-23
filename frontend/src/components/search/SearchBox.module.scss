@@ -3,6 +3,7 @@
 $search-width: 550px;
 $cover-width: 72px;
 $cover-width-sm: 54px;
+$control-height-sm: 44px;
 
 .search {
   position: relative;
@@ -42,8 +43,7 @@ $cover-width-sm: 54px;
   }
 
   @include below($breakpoint-md) {
-    order: 3;
-    flex: 1 0 100%;
+    height: $control-height-sm;
 
     input {
       font-size: $font-size-md;

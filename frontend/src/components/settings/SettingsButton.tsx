@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { loadSettings, saveSettings, useSettings } from '../../settings/settingsStore'
 import { formatDate } from '../../utils/date'
 import Button from '../ui/Button'
@@ -7,16 +7,18 @@ import Icon from '../ui/Icon'
 import styles from './SettingsButton.module.scss'
 
 // The header's country and currency, which opens the settings dialog.
-function SettingsButton() {
+function SettingsButton({ className }: { className?: string }) {
   const { country, currency } = useSettings()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  // The header and the footer each have one.
+  const titleId = useId()
 
   return (
     <>
       <button
         type="button"
-        className={styles.trigger}
+        className={[styles.trigger, className].filter(Boolean).join(' ')}
         aria-haspopup="dialog"
         aria-label={`Settings: ${country?.name ?? 'country not set'}, English, ${currency.name}`}
         onClick={() => {
@@ -37,20 +39,20 @@ function SettingsButton() {
       <dialog
         ref={dialogRef}
         className={styles.dialog}
-        aria-labelledby="settings-title"
+        aria-labelledby={titleId}
         onClose={() => setOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
         {/* Mounted per opening, so a cancelled change is forgotten. */}
-        {open && <SettingsForm onDone={() => dialogRef.current?.close()} />}
+        {open && <SettingsForm titleId={titleId} onDone={() => dialogRef.current?.close()} />}
       </dialog>
     </>
   )
 }
 
-function SettingsForm({ onDone }: { onDone: () => void }) {
+function SettingsForm({ titleId, onDone }: { titleId: string; onDone: () => void }) {
   const { options, failed, country, currency } = useSettings()
   // undefined until changed, so options that load late still show the saved choice.
   const [newCountry, setNewCountry] = useState<string>()
@@ -71,7 +73,7 @@ function SettingsForm({ onDone }: { onDone: () => void }) {
       <button type="button" className={styles.close} aria-label="Close" onClick={onDone}>
         <Icon name="close" size={20} />
       </button>
-      <h2 className={styles.title} id="settings-title">
+      <h2 className={styles.title} id={titleId}>
         Update your settings
       </h2>
       <p className={styles.intro}>We mark keys that don't work in your country and show prices in your currency.</p>

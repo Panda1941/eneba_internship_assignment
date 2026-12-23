@@ -32,7 +32,8 @@ $column-min-width: 160px;
   gap: $space-xs;
   font-size: $font-size-sm;
 
-  a {
+  a,
+  .logOut {
     color: $color-text-light;
     @include transition(color);
 
@@ -43,6 +44,13 @@ $column-min-width: 160px;
       }
     }
   }
+}
+
+.logOut {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
 }
 
 .bottom {
@@ -60,8 +68,8 @@ $column-min-width: 160px;
   font-size: $font-size-xs;
 }
 
-.locale {
+// Outranks the button's own padding and border, whichever stylesheet loads last.
+.bottom .settings {
   padding: $space-xs $space-sm;
   border: 1px solid $color-text;
-  @include text-label;
 }

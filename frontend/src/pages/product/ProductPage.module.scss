@@ -56,7 +56,8 @@ $cover-width-sm: 110px;
 }
 
 // On wide screens the buy box is its own column and stays in view. On narrow
-// ones it sits between the summary and the details, so the price comes early.
+// ones it sits between the summary and the details, so the price comes early. On
+// phones it also moves above the facts, so "Buy now" is on the first screen.
 .columns {
   display: grid;
   grid-template-areas: 'intro buy' 'details buy';
@@ -69,6 +70,12 @@ $cover-width-sm: 110px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
   }
+
+  @include below($breakpoint-sm) {
+    grid-template-areas: 'cover heading' 'buy buy' 'facts facts' 'details details';
+    grid-template-columns: $cover-width-sm minmax(0, 1fr);
+    gap: $space-md $space-sm;
+  }
 }
 
 .intro {
@@ -78,8 +85,7 @@ $cover-width-sm: 110px;
   gap: $space-lg;
 
   @include below($breakpoint-sm) {
-    grid-template-columns: $cover-width-sm minmax(0, 1fr);
-    gap: $space-sm;
+    display: contents;
   }
 }
 
@@ -108,11 +114,14 @@ $cover-width-sm: 110px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   background: $color-bg-deep;
+
+  @include below($breakpoint-sm) {
+    grid-area: cover;
+  }
 }
 
 // The name lines up with the top of the cover and the facts with its bottom. On
-// phones the facts need the full width, so the summary's children join the intro
-// grid themselves.
+// phones the intro and summary boxes dissolve, and their parts join the page grid.
 .summary {
   display: flex;
   flex-direction: column;
@@ -123,8 +132,12 @@ $cover-width-sm: 110px;
   @include below($breakpoint-sm) {
     display: contents;
 
+    > :first-child {
+      grid-area: heading;
+    }
+
     > :last-child {
-      grid-column: 1 / -1;
+      grid-area: facts;
     }
   }
 }
