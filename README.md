@@ -2,7 +2,7 @@
 
 An Eneba-style marketplace for digital game keys: a React + TypeScript frontend, a Go REST API and PostgreSQL.
 
-**Live demo:** https://frontend-production-8bc72999.up.railway.app
+**Live demo:** https://eneba-internship-demo.up.railway.app
 
 To buy something, create an account with any made-up email and pay with the test card `4242 4242 4242 4242`, any future date and any security code. Payments run in Stripe's test mode, so no real money moves and the keys are made up.
 
