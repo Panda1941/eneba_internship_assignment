@@ -2,6 +2,8 @@
 
 The assignment asks for the full agent chat history, prompts and responses both. Each session gets its own file here, so parallel sessions never write to the same file.
 
+**[`FULL_LOG.md`](FULL_LOG.md) has all of them in one file**, oldest first with a list of sessions at the top. It was put together once, at submission, and doesn't update by itself. The last session, which only cleaned up branches, built that file and prepared the submission, is not logged.
+
 ## Claude Code (automatic)
 
 `claude-code/<date>_<session-id>.md` is generated from Claude Code's local transcript (`~/.claude/projects/<project>/<session-id>.jsonl`), including subagent transcripts.

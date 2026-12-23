@@ -41,7 +41,7 @@ React app (Vite)  ──/api──>  Go REST API  ──>  PostgreSQL
 - `backend/`: Go standard library router, `pgx` for the database, `goose` migrations that run on startup
 - `frontend/`: React 19, React Router and SCSS modules, with design tokens taken from eneba.com
 - `docs/PLAN.md`: scope, data model, every endpoint, and all decisions with their reasons
-- `docs/ai-logs/`: full AI conversation history
+- [`docs/ai-logs/FULL_LOG.md`](docs/ai-logs/FULL_LOG.md): full AI conversation history in one file (download it, GitHub does not preview files this large)
 
 A few decisions worth knowing:
 
