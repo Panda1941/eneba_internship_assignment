@@ -1,0 +1,21 @@
+name: eneba
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: eneba
+      POSTGRES_PASSWORD: eneba
+      POSTGRES_DB: eneba
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eneba -d eneba"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:

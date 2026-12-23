@@ -1,0 +1,118 @@
+@use 'tokens' as *;
+
+$avatar-size: 40px;
+
+.offers {
+  // Clears the sticky site header when the buy box links here.
+  scroll-margin-top: $header-height + $nav-height + $space-md;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-xs;
+  margin-bottom: $space-sm;
+}
+
+.title {
+  @include text-heading($font-size-h4);
+}
+
+.sort {
+  display: flex;
+  background: $color-bg-surface;
+
+  button {
+    padding: $space-xs $space-sm;
+    border: none;
+    background: none;
+    color: $color-text-soft;
+    @include text-caption;
+    @include transition(background-color, color);
+
+    @include can-hover {
+      &:hover {
+        color: $color-text;
+      }
+    }
+
+    &[aria-pressed='true'] {
+      background: $color-bg-raised;
+      color: $color-text;
+    }
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+}
+
+.offer {
+  display: grid;
+  grid-template-columns: $avatar-size minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+  background: $color-bg-surface;
+
+  @include below($breakpoint-sm) {
+    grid-template-columns: $avatar-size minmax(0, 1fr) auto;
+    padding: $space-sm;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: $avatar-size;
+  height: $avatar-size;
+  border-radius: $radius-round;
+  background: $color-bg-raised;
+  font-weight: $font-weight-bold;
+}
+
+.seller {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-3xs;
+}
+
+.sellerName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3xs $space-2xs;
+  @include text-label;
+}
+
+.badge {
+  padding: $space-3xs $space-2xs;
+  border: 1px solid $color-success-light;
+  border-radius: $radius-pill;
+  color: $color-success-light;
+  font-size: $font-size-2xs;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-none;
+}
+
+.price {
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  gap: $space-xs;
+
+  @include below($breakpoint-sm) {
+    grid-column: 1 / -1;
+
+    > :first-child {
+      flex: 1;
+    }
+  }
+}

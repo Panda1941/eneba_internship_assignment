@@ -1,0 +1,90 @@
+@use 'tokens' as *;
+
+$logo-height: 50px;
+$step-size: 24px;
+$steps-width: 830px;
+
+.header {
+  background: $color-bg-surface;
+}
+
+.inner {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: $space-xl;
+  height: $header-height;
+
+  @include below($breakpoint-md) {
+    flex-direction: column;
+    gap: $space-sm;
+    height: auto;
+    padding-block: $space-sm;
+  }
+}
+
+.logo img {
+  width: auto;
+  height: $logo-height;
+}
+
+.steps {
+  display: flex;
+  flex: 1;
+  gap: $space-xs;
+  width: 100%;
+  max-width: $steps-width;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  color: $color-text-muted;
+  @include text-caption;
+
+  // The line to the next step.
+  &:not(:last-child) {
+    flex: 1;
+
+    &::after {
+      content: '';
+      flex: 1;
+      min-width: $space-xs;
+      height: 1px;
+      background: $color-border-strong;
+    }
+  }
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: $step-size;
+  height: $step-size;
+  border-radius: $radius-round;
+  background: $color-border-strong;
+}
+
+.done {
+  color: $color-text;
+
+  .number {
+    border: 2px solid $color-success;
+    background: none;
+    color: $color-success;
+  }
+
+  &:not(:last-child)::after {
+    background: $color-success;
+  }
+}
+
+.current {
+  color: $color-success-light;
+
+  .number {
+    background: $color-success;
+    color: $color-text-on-primary;
+  }
+}

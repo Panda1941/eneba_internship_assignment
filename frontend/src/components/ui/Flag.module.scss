@@ -1,0 +1,10 @@
+@use 'tokens' as *;
+
+$flag-size: 16px;
+
+.flag {
+  flex-shrink: 0;
+  width: $flag-size;
+  height: $flag-size;
+  border-radius: $radius-round;
+}

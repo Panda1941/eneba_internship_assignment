@@ -1,0 +1,99 @@
+@use 'tokens' as *;
+
+$text-max-width: 75ch;
+$fact-label-width: 110px;
+
+.info {
+  scroll-margin-top: $header-height + $nav-height + $space-md;
+  outline: none;
+}
+
+.title {
+  margin-bottom: $space-sm;
+  @include text-heading($font-size-h4);
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2xs;
+  margin-bottom: $space-md;
+
+  li {
+    padding: $space-2xs $space-xs;
+    border-radius: $radius-pill;
+    background: $color-bg-surface;
+    color: $color-text-light;
+    @include text-caption;
+  }
+}
+
+.tabs {
+  display: flex;
+  background: rgba($color-bg-surface, 0.5);
+
+  button {
+    padding: $space-sm $space-md;
+    border: none;
+    background: none;
+    color: $color-text-soft;
+    @include text-label;
+    @include transition(color);
+
+    @include can-hover {
+      &:hover {
+        color: $color-text;
+      }
+    }
+
+    &[aria-selected='true'] {
+      background: $color-bg-surface;
+      color: $color-text;
+      font-weight: $font-weight-bold;
+    }
+  }
+}
+
+.panel {
+  margin-bottom: $space-xl;
+  padding: $space-md;
+  background: $color-bg-surface;
+  color: $color-text-light;
+
+  p {
+    max-width: $text-max-width;
+  }
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  max-width: $text-max-width;
+  padding-left: $space-md;
+  list-style: decimal;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin: 0;
+  padding: $space-md;
+  background: $color-bg-surface;
+  font-size: $font-size-sm;
+
+  div {
+    display: flex;
+    gap: $space-md;
+  }
+
+  dt {
+    flex: 0 0 $fact-label-width;
+    color: $color-text-soft;
+  }
+
+  dd {
+    margin: 0;
+  }
+}

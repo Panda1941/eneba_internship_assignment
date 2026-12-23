@@ -1,0 +1,28 @@
+@use 'tokens' as *;
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3xs;
+  font-variant-numeric: tabular-nums;
+}
+
+.reference {
+  color: $color-text-soft;
+  @include text-caption;
+}
+
+.discount {
+  color: $color-success-light;
+  font-weight: $font-weight-bold;
+}
+
+.amount {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+}
+
+.large .amount {
+  font-size: $font-size-3xl;
+}

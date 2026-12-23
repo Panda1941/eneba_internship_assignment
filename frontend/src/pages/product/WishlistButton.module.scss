@@ -1,0 +1,61 @@
+@use 'tokens' as *;
+
+$ribbon-width: 48px;
+$ribbon-height: 64px;
+$error-width: 90px;
+
+.wrapper {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $space-2xs;
+}
+
+.ribbon {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3xs;
+  width: $ribbon-width;
+  height: $ribbon-height;
+  padding: $space-xs 0 0;
+  border: none;
+  background: none;
+  @include transition(color);
+
+  // The shape is clipped on its own layer, so it doesn't cut off the focus outline.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: $color-bg-surface;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    @include transition(background-color);
+  }
+
+  @include can-hover {
+    &:hover::before {
+      background: $color-bg-raised;
+    }
+  }
+}
+
+.active svg {
+  color: $color-primary;
+}
+
+.count {
+  @include text-caption;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  width: $error-width;
+  color: $color-primary;
+  text-align: right;
+  @include text-caption;
+}

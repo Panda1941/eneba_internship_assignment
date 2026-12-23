@@ -1,0 +1,124 @@
+@use 'tokens' as *;
+
+$logo-height: 50px;
+$nav-highlight-height: 36px;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-header;
+  background: $color-bg-page;
+
+  // The wrapped mobile header is too tall to pin.
+  @include below($breakpoint-md) {
+    position: static;
+  }
+}
+
+.top {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  height: $header-height;
+
+  @include below($breakpoint-md) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: $space-sm;
+  }
+}
+
+.logo {
+  flex-shrink: 0;
+
+  img {
+    height: $logo-height;
+    width: auto;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin-left: auto;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  padding: $space-2xs;
+  border: none;
+  background: none;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.nav {
+  background: $color-bg-surface;
+}
+
+.navInner {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  height: $nav-height;
+  overflow: hidden;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  padding: 0;
+  border: none;
+  background: none;
+  @include text-label;
+  flex-shrink: 0;
+  white-space: nowrap;
+  @include transition(color);
+
+  @include can-hover {
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.navList {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: center;
+  gap: $space-md;
+  font-size: $font-size-sm;
+
+  @include below($breakpoint-lg) {
+    gap: $space-xs;
+  }
+
+  @include below($breakpoint-md) {
+    display: none;
+  }
+}
+
+.navHighlight {
+  height: $nav-highlight-height;
+  margin-left: auto;
+  padding-inline: $space-md;
+  background: $color-sale;
+
+  @include can-hover {
+    &:hover {
+      color: $color-text;
+    }
+  }
+}

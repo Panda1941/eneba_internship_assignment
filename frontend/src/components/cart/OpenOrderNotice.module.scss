@@ -1,0 +1,13 @@
+@use 'tokens' as *;
+
+.notice {
+  @include container;
+  margin-top: $space-md;
+  font-size: $font-size-sm;
+
+  a {
+    color: $color-primary;
+    font-weight: $font-weight-bold;
+    text-decoration: underline;
+  }
+}

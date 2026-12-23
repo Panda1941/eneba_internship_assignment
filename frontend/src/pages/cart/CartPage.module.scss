@@ -1,0 +1,39 @@
+@use 'tokens' as *;
+
+$summary-width: 355px;
+
+.page {
+  @include container;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) $summary-width;
+  align-items: start;
+  gap: $space-md;
+  padding-block: $space-xl $space-3xl;
+
+  @include below($breakpoint-md) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: $space-md $space-xl;
+  }
+}
+
+.panel {
+  padding: $space-md;
+  background: $color-bg-surface;
+}
+
+.title {
+  margin-bottom: $space-md;
+  outline: none;
+  @include text-heading($font-size-h4);
+}
+
+.checkout {
+  width: 100%;
+  margin-bottom: $space-md;
+}
+
+.note {
+  margin-top: $space-sm;
+  color: $color-text-light;
+  font-size: $font-size-xs;
+}

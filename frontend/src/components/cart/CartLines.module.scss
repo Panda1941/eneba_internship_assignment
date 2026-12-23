@@ -1,0 +1,17 @@
+@use 'tokens' as *;
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  outline: none;
+}
+
+.gone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+  color: $color-text-soft;
+  font-size: $font-size-sm;
+}
